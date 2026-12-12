@@ -25,15 +25,6 @@ jobs:
         run: swift build
       - name: Test
         run: swift test
-      - name: Validate SPM fixtures
-        # Every fixture manifest must stay readable without building (FR-1).
-        run: |
-          for manifest in Tests/Fixtures/*/Package.swift; do
-            dir=$(dirname "$manifest")
-            echo "::group::$dir"
-            swift package --package-path "$dir" describe --type json > /dev/null
-            echo "::endgroup::"
-          done
 
   linux:
     name: Linux (SPM-only support)

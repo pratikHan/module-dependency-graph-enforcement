@@ -92,6 +92,7 @@ one isolates a situation Strata must handle.
 | `spm-layered` | A clean architecture: App → Features → Interfaces → Domain. Strata should find nothing. | ✅ |
 | `spm-implicit-imports` | A feature imports `Networking` and `Persistence` without declaring them; declares `Analytics` but never imports it. Also tricky import syntax. | ✅ |
 | `spm-import-cycle` | Two cycles that exist only through imports. | ❌ on purpose |
+| `spm-multi-package` | Several local packages linked by path, plus a remote one. Added in [step 2](02-spm-extractor.md). | not built |
 
 ### Why does `spm-implicit-imports` build if imports are undeclared?
 
@@ -126,7 +127,8 @@ flowchart LR
 
 The compiler can't build `PaymentsFeature` without `OrdersFeature` and vice versa, so the
 build fails. Strata must still report the cycle clearly. It can, because it only reads
-manifests (`swift package describe`) and source text, and never compiles.
+manifests (`swift package dump-package`, see [step 2](02-spm-extractor.md)) and source
+text, and never compiles.
 
 ### The scanner edge-case file
 
@@ -150,7 +152,6 @@ flowchart TD
     Push[push to main / pull request] --> Mac & Linux
     subgraph Mac[macOS job]
         M1[checkout + restore .build cache] --> M2[swift build] --> M3[swift test]
-        M3 --> M4["swift package describe<br/>on every fixture"]
     end
     subgraph Linux[Linux job · swift:6.0 container]
         L1[checkout] --> L2[swift build] --> L3[swift test]
@@ -160,8 +161,8 @@ flowchart TD
 - **macOS** is the main platform (NFR-1).
 - **Linux** keeps the door open for SPM-only repos on Linux CI. It catches
   Apple-only APIs early, when they're cheap to replace.
-- **Fixture validation** makes sure every fixture manifest stays readable without building
-  (FR-1). Otherwise a broken fixture could silently weaken the tests that use it.
+- In step 0 the macOS job also ran `swift package describe` on every fixture. Step 2
+  replaced that with integration tests that load every fixture through the real extractor.
 - `concurrency: cancel-in-progress` cancels the old run when you push again to the same branch.
 
 ## 6. Tests use Swift Testing
@@ -188,5 +189,5 @@ func fixtureExists(name: String) {
 swift build                    # build everything
 swift test                     # run all tests
 swift run strata --help        # run the CLI
-swift package describe --type json --package-path Tests/Fixtures/spm-layered
+swift package dump-package --package-path Tests/Fixtures/spm-layered   # what the SPM extractor reads
 ```
