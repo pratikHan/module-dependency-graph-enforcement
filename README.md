@@ -20,6 +20,10 @@ Strata reads your module graph from Swift packages and Xcode projects, along wit
 
 Coming soon.
 
+## How it's built
+
+The [`learning/`](learning/) folder has step-by-step notes on Strata's design and algorithms, with diagrams and worked examples.
+
 ## License
 
 MIT

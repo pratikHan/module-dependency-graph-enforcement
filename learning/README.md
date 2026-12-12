@@ -1,0 +1,30 @@
+# Learning notes
+
+Plain-language notes on how Strata is built, one file per build step. Each one explains
+**what** was built, **why** it was built that way, and **how** it works, with flow diagrams
+and worked examples you can check by hand.
+
+The diagrams are written in [Mermaid](https://mermaid.js.org), which GitHub renders
+automatically. In an editor, use a Markdown preview with Mermaid support.
+
+| Step | Notes | Topics |
+|------|-------|--------|
+| 0 | [Repo setup](00-repo-setup.md) | Swift package layout, library vs executable targets, test fixtures, CI |
+| 1 | [Module graph and algorithms](01-module-graph.md) | Graph model, Tarjan's SCC, condensation, path search with pruning, coupling metrics |
+
+## Reading order
+
+Read them in order. Each step builds on the vocabulary of the one before it.
+
+## Shared vocabulary
+
+| Term | Meaning |
+|------|---------|
+| **Module** | One Swift module: something you can `import`. An SPM target, an Xcode framework target, a remote package product or an SDK framework like `UIKit`. |
+| **Dependency / edge** | "A depends on B", drawn as an arrow `A → B`. |
+| **Declared** | The dependency is listed in the manifest (`Package.swift` or the Xcode project). |
+| **Imported** | Some source file in A says `import B`. |
+| **Implicit dependency** | Imported but not declared. It builds by luck: B happens to be built first or re-exported. |
+| **Fan-in / fan-out** | How many arrows point into / out of a module. |
+| **Transitive** | Reached through any number of arrows, not only direct ones. |
+| **Cycle** | A path of arrows that leads back to where it started. |
