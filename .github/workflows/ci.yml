@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: macos-spm-${{ hashFiles('Package.swift') }}
+          restore-keys: macos-spm-
+      - run: swift --version
+      - name: Build
+        run: swift build
+      - name: Test
+        run: swift test
+      - name: Validate SPM fixtures
+        # Every fixture manifest must stay readable without building (FR-1).
+        run: |
+          for manifest in Tests/Fixtures/*/Package.swift; do
+            dir=$(dirname "$manifest")
+            echo "::group::$dir"
+            swift package --package-path "$dir" describe --type json > /dev/null
+            echo "::endgroup::"
+          done
+
+  linux:
+    name: Linux (SPM-only support)
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: swift build
+      - name: Test
+        run: swift test

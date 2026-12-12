@@ -1,0 +1,12 @@
+# Fixtures
+
+Small repositories that the tests run Strata against. Each one exercises a specific situation.
+They are never built as part of Strata itself.
+
+| Fixture | What it covers |
+|---------|----------------|
+| `spm-layered` | Clean layered SPM app: app → features → interfaces → domain. No violations. |
+| `spm-implicit-imports` | Undeclared (implicit) imports, an unused declared dependency, `@_exported` re-exports, and import-scanner edge cases (comments, strings, `#if canImport`, `@testable`, `import struct`). |
+| `spm-import-cycle` | Cycles that only exist through undeclared imports (SPM rejects declared cycles). Does not build, on purpose. |
+
+Planned with the Xcode extractor (build step 8): pure Xcode project, mixed SPM + Xcode, Tuist-generated project.
