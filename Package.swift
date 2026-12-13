@@ -8,6 +8,7 @@ let package = Package(
         .executable(name: "strata", targets: ["StrataCLI"]),
         .library(name: "StrataCore", targets: ["StrataCore"]),
         .library(name: "StrataSPM", targets: ["StrataSPM"]),
+        .library(name: "StrataImports", targets: ["StrataImports"]),
         .library(name: "StrataXcode", targets: ["StrataXcode"]),
         .library(name: "StrataRules", targets: ["StrataRules"]),
         .library(name: "StrataReporters", targets: ["StrataReporters"]),
@@ -23,6 +24,9 @@ let package = Package(
         .target(name: "StrataSPM", dependencies: ["StrataCore"]),
         .target(name: "StrataXcode", dependencies: ["StrataCore"]),
 
+        // Scans source files for `import` statements and adds them to the graph.
+        .target(name: "StrataImports", dependencies: ["StrataCore"]),
+
         // Config → violations.
         .target(name: "StrataRules", dependencies: ["StrataCore"]),
 
@@ -36,6 +40,7 @@ let package = Package(
                 "StrataCore",
                 "StrataSPM",
                 "StrataXcode",
+                "StrataImports",
                 "StrataRules",
                 "StrataReporters",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
@@ -48,6 +53,7 @@ let package = Package(
         .testTarget(name: "StrataCoreTests", dependencies: ["StrataCore", "StrataTestSupport"]),
         .testTarget(name: "StrataSPMTests", dependencies: ["StrataSPM", "StrataTestSupport"]),
         .testTarget(name: "StrataXcodeTests", dependencies: ["StrataXcode", "StrataTestSupport"]),
+        .testTarget(name: "StrataImportsTests", dependencies: ["StrataImports", "StrataSPM", "StrataTestSupport"]),
         .testTarget(name: "StrataRulesTests", dependencies: ["StrataRules", "StrataTestSupport"]),
         .testTarget(name: "StrataReportersTests", dependencies: ["StrataReporters", "StrataTestSupport"]),
     ]

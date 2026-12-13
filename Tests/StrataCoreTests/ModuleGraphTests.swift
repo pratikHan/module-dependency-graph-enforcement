@@ -26,6 +26,14 @@ import Testing
         #expect(graph.dependency(from: "Feature", to: "Analytics")?.isUnused == true)
     }
 
+    @Test func oneReexportingImportMarksTheWholeEdge() {
+        var graph = ModuleGraph()
+        graph.addDeclaredDependency(from: "Umbrella", to: "Domain")
+        graph.addImport(from: "Umbrella", to: "Domain", at: SourceLocation(file: "A.swift", line: 1), isReexported: true)
+        graph.addImport(from: "Umbrella", to: "Domain", at: SourceLocation(file: "B.swift", line: 1))
+        #expect(graph.dependency(from: "Umbrella", to: "Domain")?.isReexported == true)
+    }
+
     @Test func edgesCreatePlaceholderModulesThatLaterGetFilledIn() {
         var graph = ModuleGraph()
         graph.addDeclaredDependency(from: "Feature", to: "UIKit")

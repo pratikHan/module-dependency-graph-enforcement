@@ -15,6 +15,7 @@ flowchart LR
     subgraph Extractors
         SPM[StrataSPM<br/>reads Package.swift]
         XC[StrataXcode<br/>reads .xcodeproj]
+        IMP[StrataImports<br/>scans import statements]
     end
     Core[(StrataCore<br/>ModuleGraph + algorithms)]
     Rules[StrataRules<br/>strata.yml → violations]
@@ -23,9 +24,10 @@ flowchart LR
 
     SPM --> Core
     XC --> Core
+    IMP --> Core
     Core --> Rules
     Rules --> Rep
-    CLI --> SPM & XC & Rules & Rep
+    CLI --> SPM & XC & IMP & Rules & Rep
 ```
 
 ## 2. Why split into libraries?
@@ -71,6 +73,7 @@ Sources/
   StrataCore/                 ← graph model + algorithms (step 1)
   StrataSPM/                  ← SPM extractor (step 2)
   StrataXcode/                ← Xcode extractor (step 8)
+  StrataImports/              ← import scanner (step 3, added then)
   StrataRules/                ← config + rule engine (steps 4–5)
   StrataReporters/            ← output formats (steps 5, 7, 9)
   StrataCLI/                  ← the `strata` executable

@@ -12,6 +12,7 @@ automatically. In an editor, use a Markdown preview with Mermaid support.
 | 0 | [Repo setup](00-repo-setup.md) | Swift package layout, library vs executable targets, test fixtures, CI |
 | 1 | [Module graph and algorithms](01-module-graph.md) | Graph model, Tarjan's SCC, condensation, path search with pruning, coupling metrics |
 | 2 | [SPM extractor](02-spm-extractor.md) | `dump-package` vs `describe`, decoding enum-shaped JSON, child processes without deadlocks, bounded parallelism, products vs modules |
+| 3 | [Import scanner](03-import-scanner.md) | Writing a lexer instead of a parser, nested comments and strings, interpolation by recursion, `#if`, parallel scanning, re-exports, revealing hidden cycles |
 
 ## Reading order
 
@@ -29,4 +30,5 @@ Read them in order. Each step builds on the vocabulary of the one before it.
 | **Fan-in / fan-out** | How many arrows point into / out of a module. |
 | **Product** | What a package exports for others to depend on. Contains one or more modules. You depend on products but `import` modules. |
 | **Transitive** | Reached through any number of arrows, not only direct ones. |
+| **Re-export** | `@_exported import X` inside module M: anyone who imports M can use X too. |
 | **Cycle** | A path of arrows that leads back to where it started. |

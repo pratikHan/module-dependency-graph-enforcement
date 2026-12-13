@@ -1,4 +1,5 @@
 import Foundation
+import StrataCore
 
 /// Finds every Swift package under a directory: the root package, if any, plus nested
 /// local packages in multi-package repositories.
@@ -39,22 +40,5 @@ enum PackageDiscovery {
             }
         }
         return found.sorted { $0.path < $1.path }
-    }
-}
-
-extension URL {
-    /// Absolute, with `..` and symlinks resolved, so the same directory always compares
-    /// equal. On macOS `/tmp` is a symlink to `/private/tmp`, for example.
-    var canonical: URL {
-        standardizedFileURL.resolvingSymlinksInPath()
-    }
-
-    /// This path relative to `base`, or "" when they're the same directory.
-    func relativePath(from base: URL) -> String {
-        let path = canonical.path
-        let basePath = base.canonical.path
-        if path == basePath { return "" }
-        let prefix = basePath.hasSuffix("/") ? basePath : basePath + "/"
-        return path.hasPrefix(prefix) ? String(path.dropFirst(prefix.count)) : path
     }
 }

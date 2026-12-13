@@ -28,12 +28,21 @@ public struct Dependency: Hashable, Sendable, Codable {
     public var isDeclared: Bool
     /// Every `import` of `to` inside `from`, sorted and without duplicates.
     public private(set) var importLocations: [SourceLocation]
+    /// Some import of `to` is `@_exported`, so modules that import `from` see `to` too.
+    public var isReexported: Bool
 
-    public init(from: String, to: String, isDeclared: Bool = false, importLocations: [SourceLocation] = []) {
+    public init(
+        from: String,
+        to: String,
+        isDeclared: Bool = false,
+        importLocations: [SourceLocation] = [],
+        isReexported: Bool = false
+    ) {
         self.from = from
         self.to = to
         self.isDeclared = isDeclared
         self.importLocations = Array(Set(importLocations)).sorted()
+        self.isReexported = isReexported
     }
 
     public var isImported: Bool { !importLocations.isEmpty }
@@ -49,7 +58,8 @@ public struct Dependency: Hashable, Sendable, Codable {
             from: from,
             to: to,
             isDeclared: isDeclared || other.isDeclared,
-            importLocations: importLocations + other.importLocations
+            importLocations: importLocations + other.importLocations,
+            isReexported: isReexported || other.isReexported
         )
     }
 }

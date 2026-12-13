@@ -87,8 +87,8 @@ public struct ModuleGraph: Sendable, Equatable {
     }
 
     /// Records an `import to` statement in a source file of `from`.
-    public mutating func addImport(from: String, to: String, at location: SourceLocation) {
-        add(Dependency(from: from, to: to, importLocations: [location]))
+    public mutating func addImport(from: String, to: String, at location: SourceLocation, isReexported: Bool = false) {
+        add(Dependency(from: from, to: to, importLocations: [location], isReexported: isReexported))
     }
 
     /// A copy containing only the matching modules and the matching edges between them.
