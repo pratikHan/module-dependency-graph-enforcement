@@ -15,6 +15,8 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
+        // YAML parsing for strata.yml (decision D1). Its node API keeps line numbers for error messages.
+        .package(url: "https://github.com/jpsim/Yams", from: "5.1.0"),
     ],
     targets: [
         // Graph model and algorithms. No dependencies, so other tools can embed it.
@@ -28,7 +30,7 @@ let package = Package(
         .target(name: "StrataImports", dependencies: ["StrataCore"]),
 
         // Config → violations.
-        .target(name: "StrataRules", dependencies: ["StrataCore"]),
+        .target(name: "StrataRules", dependencies: ["StrataCore", "Yams"]),
 
         // Violations and graphs → text, JSON, SARIF, DOT, HTML, ...
         .target(name: "StrataReporters", dependencies: ["StrataCore", "StrataRules"]),
@@ -54,7 +56,7 @@ let package = Package(
         .testTarget(name: "StrataSPMTests", dependencies: ["StrataSPM", "StrataTestSupport"]),
         .testTarget(name: "StrataXcodeTests", dependencies: ["StrataXcode", "StrataTestSupport"]),
         .testTarget(name: "StrataImportsTests", dependencies: ["StrataImports", "StrataSPM", "StrataTestSupport"]),
-        .testTarget(name: "StrataRulesTests", dependencies: ["StrataRules", "StrataTestSupport"]),
+        .testTarget(name: "StrataRulesTests", dependencies: ["StrataRules", "StrataSPM", "StrataImports", "StrataTestSupport"]),
         .testTarget(name: "StrataReportersTests", dependencies: ["StrataReporters", "StrataTestSupport"]),
     ]
 )

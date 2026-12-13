@@ -12,14 +12,19 @@ public struct Diagnostic: Hashable, Sendable, Codable, CustomStringConvertible {
     public var message: String
     /// File the problem is about, relative to the repository root.
     public var file: String?
+    /// 1-based line in `file`, when known.
+    public var line: Int?
 
-    public init(_ severity: Severity, _ message: String, file: String? = nil) {
+    public init(_ severity: Severity, _ message: String, file: String? = nil, line: Int? = nil) {
         self.severity = severity
         self.message = message
         self.file = file
+        self.line = line
     }
 
+    /// `file:line: severity: message`, the format editors and CI logs recognize.
     public var description: String {
-        (file.map { "\($0): " } ?? "") + "\(severity.rawValue): \(message)"
+        let location = [file, line.map(String.init)].compactMap { $0 }.joined(separator: ":")
+        return (location.isEmpty ? "" : location + ": ") + "\(severity.rawValue): \(message)"
     }
 }

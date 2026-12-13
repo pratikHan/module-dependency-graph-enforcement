@@ -1,0 +1,31 @@
+# Architecture rules for the spm-layered fixture. The fixture follows all of them.
+version: 1
+
+groups:
+  app: App
+  features:
+    modules: ["*Feature"]
+    kinds: [library]          # leaves out SearchFeatureTests
+  interfaces: "*Interface"
+  data: [Networking]
+  domain: Domain
+  shared: DesignSystem
+
+# Top layer first. Each layer may only depend on the layers below it.
+layers: [app, features, interfaces, data, domain, shared]
+
+rules:
+  - id: features-isolated
+    from: features
+    deny: features
+    message: "Features must talk to each other through *Interface modules."
+
+  - id: domain-is-pure
+    from: domain
+    deny_modules: [UIKit, SwiftUI, Networking]
+
+  - no_unused_dependencies: warning
+
+  - limits:
+      max_fan_out: 5
+      max_depth: 6

@@ -13,6 +13,7 @@ automatically. In an editor, use a Markdown preview with Mermaid support.
 | 1 | [Module graph and algorithms](01-module-graph.md) | Graph model, Tarjan's SCC, condensation, path search with pruning, coupling metrics |
 | 2 | [SPM extractor](02-spm-extractor.md) | `dump-package` vs `describe`, decoding enum-shaped JSON, child processes without deadlocks, bounded parallelism, products vs modules |
 | 3 | [Import scanner](03-import-scanner.md) | Writing a lexer instead of a parser, nested comments and strings, interpolation by recursion, `#if`, parallel scanning, re-exports, revealing hidden cycles |
+| 4 | [Config: strata.yml](04-config.md) | Parsing YAML as a node tree for line-accurate errors, "did you mean" via edit distance, glob matching with dynamic programming, group membership, two-phase validation |
 
 ## Reading order
 
@@ -31,4 +32,6 @@ Read them in order. Each step builds on the vocabulary of the one before it.
 | **Product** | What a package exports for others to depend on. Contains one or more modules. You depend on products but `import` modules. |
 | **Transitive** | Reached through any number of arrows, not only direct ones. |
 | **Re-export** | `@_exported import X` inside module M: anyone who imports M can use X too. |
+| **Group** | A named set of first-party modules in `strata.yml`, e.g. `features: "*Feature"`. Rules are written in terms of groups. |
+| **Layer** | A group's position in the layer stack: each layer may only depend on the ones below it. |
 | **Cycle** | A path of arrows that leads back to where it started. |
