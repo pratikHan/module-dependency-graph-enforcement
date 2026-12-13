@@ -2,13 +2,13 @@
 
 Architecture rules for modular iOS apps, enforced in CI.
 
-> 🚧 **Early development.** Swift packages are supported today; Xcode projects are next.
+> 🚧 **Early development.** Not yet released; build it from source.
 
-Strata reads your module graph from Swift packages, along with the actual `import` statements in your source. It checks them against layering rules you declare, such as "Feature modules may only depend on Interfaces". Any violation fails the build, with the file and line of the offending import.
+Strata reads your module graph from Swift packages and Xcode projects (including Xcode 27's new project format, multi-project workspaces and Tuist-generated projects), along with the actual `import` statements in your source. It checks them against layering rules you declare, such as "Feature modules may only depend on Interfaces". Any violation fails the build, with the file and line of the offending import.
 
 ## Quick start
 
-Build from source (Swift 6, macOS 13+):
+Build from source (Swift 6.1+, macOS 14+):
 
 ```sh
 git clone https://github.com/pratikHan/module-dependency-graph-enforcement
@@ -132,7 +132,7 @@ $ strata check
 | `allow` / `deny` rules | error | forbidden dependencies between groups |
 | `deny_modules` | error | banned modules in a group, like `UIKit` in the domain layer |
 | `no_cycles` | error | dependency cycles, including ones created by undeclared imports |
-| `no_implicit_dependencies` | error | imports that aren't declared in `Package.swift` |
+| `no_implicit_dependencies` | error | imports that aren't declared in `Package.swift` or the Xcode target |
 | `no_unused_dependencies` | warning | declared dependencies that are never imported |
 | `limits` | warning | modules above a fan-in, fan-out, depth or transitive-dependency limit |
 
@@ -146,7 +146,7 @@ Exit codes: `0` no (new) errors, `1` rules broken (`--strict` also counts warnin
 - [x] `strata init` and `strata check` with text output
 - [x] Baseline mode for legacy codebases, and `--since <ref>` for pull requests
 - [x] JSON, SARIF, JUnit and GitHub annotation output
-- [ ] Xcode project support
+- [x] Xcode projects: `.pbxproj` and Xcode 27's `.xcproj`, local packages, cross-project workspaces
 - [ ] Graph exports (DOT, Mermaid, interactive HTML), `explain`, `metrics`, `diff`
 - [ ] SPM command plugin, Homebrew
 

@@ -1,8 +1,7 @@
 import Foundation
 import StrataCore
-import StrataImports
+import StrataProject
 import StrataRules
-import StrataSPM
 
 /// Exit codes (FR-10).
 enum Exit {
@@ -28,11 +27,10 @@ struct Analysis {
     /// Problems that make the result unreliable, such as a manifest that didn't load.
     var errors: [Diagnostic]
 
-    /// Extracts the graph of `root` (steps 2–3), resolves `config` against it (step 4) and
+    /// Extracts the graph of `root` (steps 2, 3, 8), resolves `config` against it (step 4) and
     /// checks the rules (step 5). Used for the project, and for an older copy of it with `--since`.
     static func run(root: URL, config: StrataConfig, configFile: String?) async throws -> Analysis {
-        var extraction = try await SPMExtractor(excludedPaths: config.exclude).extract(root: root)
-        ImportScanner().addImports(to: &extraction, root: root)
+        let extraction = try await ProjectExtractor(excludedPaths: config.exclude).extract(root: root)
         let (resolved, resolveDiagnostics) = ResolvedConfig.resolve(config, against: extraction.graph, file: configFile ?? "strata.yml")
         let diagnostics = extraction.diagnostics + resolveDiagnostics
         return Analysis(

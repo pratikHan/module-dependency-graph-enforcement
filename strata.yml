@@ -6,12 +6,13 @@ groups:
   cli: StrataCLI
   reporters: StrataReporters
   rules: StrataRules
+  project: StrataProject
   extractors: [StrataSPM, StrataXcode, StrataImports]
   core: StrataCore
   test_support: StrataTestSupport
 
 # Top layer first. Each layer may only depend on the layers below it.
-layers: [cli, reporters, rules, extractors, core]
+layers: [cli, reporters, rules, project, extractors, core]
 
 rules:
   - id: core-has-no-dependencies
@@ -25,15 +26,5 @@ rules:
     message: "Each extractor stands alone; code they share belongs in StrataCore."
 
   - id: no-test-code-in-libraries
-    from: [cli, reporters, rules, extractors, core]
+    from: [cli, reporters, rules, project, extractors, core]
     deny: test_support
-
-exceptions:
-  - from: StrataXcode
-    to: StrataCore
-    rule: no_unused_dependencies
-    reason: "StrataXcode is a placeholder until the Xcode extractor (build step 8)."
-  - from: StrataCLITests
-    to: StrataCLI
-    rule: no_unused_dependencies
-    reason: "Declared so that `swift test` builds the strata binary the CLI tests run."

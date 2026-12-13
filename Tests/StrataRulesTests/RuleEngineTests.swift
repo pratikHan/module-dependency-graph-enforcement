@@ -189,6 +189,10 @@ func summary(_ result: CheckResult) -> [String] {
             $0.addDeclaredDependency(from: "SearchFeature", to: "Analytics")
             $0.addDeclaredDependency(from: "SearchFeature", to: "Macros")  // macro implementation: never imported
             $0.addDeclaredDependency(from: "SearchFeature", to: "Lint")    // plugin: never imported
+            $0.add(Module(name: "ShopWidget", kind: .executable, origin: .firstParty))
+            $0.add(Module(name: "UIKit", kind: .library, origin: .system))
+            $0.addDeclaredDependency(from: "App", to: "ShopWidget")         // app extension: embedded, not imported
+            $0.addDeclaredDependency(from: "App", to: "UIKit")              // system framework: linked, harmless
         }
         let result = try check(graph, baseConfig)
         #expect(result.violations == [Violation(

@@ -103,7 +103,9 @@ func temporaryFile(_ contents: String, name: String = "strata.yml") throws -> UR
     @Test func excludeKeepsPathsOutOfTheGraph() throws {
         // All fixtures together have duplicate module names and violations; excluding
         // every fixture but spm-layered leaves a clean project.
-        let config = try temporaryFile("exclude: [spm-implicit-imports, spm-import-cycle, spm-multi-package]\n")
+        let config = try temporaryFile(
+            "exclude: [spm-implicit-imports, spm-import-cycle, spm-multi-package, xcode-app, xcode-app-xcproj, mixed-xcode-spm, xcode-multi-project]\n"
+        )
         let result = try CLI.run("check", Fixtures.root.path, "--config", config.path)
         #expect(result.status == 0)
         #expect(result.stdout == "✓ No violations in 9 modules (13 dependencies).\n")

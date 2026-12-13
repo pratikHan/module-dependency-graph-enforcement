@@ -17,6 +17,7 @@ flowchart LR
         XC[StrataXcode<br/>reads .xcodeproj]
         IMP[StrataImports<br/>scans import statements]
     end
+    PRJ[StrataProject<br/>combines them]
     Core[(StrataCore<br/>ModuleGraph + algorithms)]
     Rules[StrataRules<br/>strata.yml → violations]
     Rep[StrataReporters<br/>text, JSON, SARIF, HTML…]
@@ -27,7 +28,8 @@ flowchart LR
     IMP --> Core
     Core --> Rules
     Rules --> Rep
-    CLI --> SPM & XC & IMP & Rules & Rep
+    PRJ --> SPM & XC & IMP
+    CLI --> PRJ & Rules & Rep
 ```
 
 ## 2. Why split into libraries?
@@ -74,6 +76,7 @@ Sources/
   StrataSPM/                  ← SPM extractor (step 2)
   StrataXcode/                ← Xcode extractor (step 8)
   StrataImports/              ← import scanner (step 3, added then)
+  StrataProject/              ← SPM + Xcode + imports in one graph (step 8, added then)
   StrataRules/                ← config + rule engine (steps 4–5)
   StrataReporters/            ← output formats (steps 5, 7, 9)
   StrataCLI/                  ← the `strata` executable
@@ -97,6 +100,7 @@ one isolates a situation Strata must handle.
 | `spm-implicit-imports` | A feature imports `Networking` and `Persistence` without declaring them; declares `Analytics` but never imports it. Also tricky import syntax. (`Persistence` turns out to be fine: see [step 5](05-rule-engine-and-cli.md).) | ✅ |
 | `spm-import-cycle` | Two cycles that exist only through imports. | ❌ on purpose |
 | `spm-multi-package` | Several local packages linked by path, plus a remote one. Added in [step 2](02-spm-extractor.md). | not built |
+| `xcode-app`, `xcode-app-xcproj`, `mixed-xcode-spm`, `xcode-multi-project` | Xcode projects. Added in [step 8](08-xcode-extractor.md). | ✅ with Xcode 27.2 |
 
 ### Why does `spm-implicit-imports` build if imports are undeclared?
 
@@ -157,7 +161,7 @@ flowchart TD
     subgraph Mac[macOS job]
         M1[checkout + restore .build cache] --> M2[swift build] --> M3[swift test]
     end
-    subgraph Linux[Linux job · swift:6.0 container]
+    subgraph Linux[Linux job · swift:6.2 container]
         L1[checkout] --> L2[swift build] --> L3[swift test]
     end
 ```

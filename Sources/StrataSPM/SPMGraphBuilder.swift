@@ -24,6 +24,11 @@ enum SPMGraphBuilder {
             let packagePath = package.directory.relativePath(from: root)
             let manifestPath = packagePath.isEmpty ? "Package.swift" : packagePath + "/Package.swift"
             let resolver = DependencyResolver(package: package, packagesByPath: packagesByPath)
+            for product in package.manifest.products.sorted(by: { $0.name < $1.name }) {
+                result.products.append(PackageProduct(
+                    package: packagePath, packageName: package.manifest.name, name: product.name, modules: product.targets
+                ))
+            }
 
             for target in package.manifest.targets.sorted(by: { $0.name < $1.name }) {
                 // Module names must be unique within a build. Two unrelated packages can

@@ -1,0 +1,218 @@
+{
+  "default-configuration": "Release",
+  "configurations": [
+    "Debug",
+    "Release",
+  ],
+  "localizations": {
+    "development": "en",
+    "supported": [
+      "Base",
+    ],
+  },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/Alamofire/Alamofire.git",
+      "version": {
+        "up-to-next-major-version": "5.9.0",
+      },
+    },
+  ],
+  "files": [
+    {
+      "kind": "group",
+      "path": "ShopApp",
+      "children": [
+        { "path": "ShopApp.swift", "target-membership": [ "ShopApp/compile-sources" ] },
+        { "path": "ContentView.swift", "target-membership": [ "ShopApp/compile-sources" ] },
+      ],
+    }, {
+      "kind": "group",
+      "path": "SearchFeature",
+      "children": [
+        { "path": "SearchView.swift", "target-membership": [ "SearchFeature/compile-sources" ] },
+      ],
+    }, {
+      "kind": "folder",
+      "path": "ProfileFeature",
+      "target-membership": [
+        "ProfileFeature",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "ProfileFeature",
+          "exclusions": [
+            "Legacy.swift",
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "path": "Networking",
+      "children": [
+        { "path": "APIClient.swift", "target-membership": [ "Networking/compile-sources" ] },
+      ],
+    }, {
+      "kind": "group",
+      "path": "ShopWidget",
+      "children": [
+        { "path": "ShopWidget.swift", "target-membership": [ "ShopWidget/compile-sources" ] },
+      ],
+    }, {
+      "kind": "group",
+      "path": "ShopAppTests",
+      "children": [
+        { "path": "ShopAppTests.swift", "target-membership": [ "ShopAppTests/compile-sources" ] },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Frameworks",
+      "children": [
+        { "path": "<SDK>/System/Library/Frameworks/UIKit.framework", "target-membership": [ "ShopApp/frameworks" ] },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Products",
+      "children": [
+        { "path": "<PRODUCTS>/ShopApp.app", "id": "60505B81D75239507010CB4D", "type": "wrapper.application", "index": false },
+        {
+          "path": "<PRODUCTS>/SearchFeature.framework",
+          "id": "DE5F0EE80C25047611BECEA2",
+          "type": "wrapper.framework",
+          "index": false,
+          "target-membership": [
+            "ShopApp/frameworks",
+            "ProfileFeature/frameworks",
+          ],
+        },
+        { "path": "<PRODUCTS>/ProfileFeature.framework", "id": "B6A7678680BA8039252A334B", "type": "wrapper.framework", "index": false, "target-membership": [ "ShopApp/frameworks" ] },
+        { "path": "<PRODUCTS>/Networking.framework", "id": "874C2342A6673CBB9011D7B4", "type": "wrapper.framework", "index": false, "target-membership": [ "SearchFeature/frameworks" ] },
+        { "path": "<PRODUCTS>/ShopWidget.appex", "id": "34503422233D7D476B0043ED", "type": "wrapper.app-extension", "index": false },
+        { "path": "<PRODUCTS>/ShopAppTests.xctest", "id": "BD5BDF92B5AB8B7325630906", "type": "wrapper.cfbundle", "index": false },
+      ],
+    },
+  ],
+  "targets": [
+    {
+      "name": "ShopApp",
+      "id": "C20D8E6D88FDC2C70A0CE57C",
+      "product": "Products/ShopApp.app",
+      "product-type": "application",
+      "dependencies": [
+        "SearchFeature",
+        "ProfileFeature",
+        "ShopWidget",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+      ],
+      "build-settings": {
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.example.ShopApp",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_VERSION": "5.0",
+      },
+    }, {
+      "name": "SearchFeature",
+      "id": "E21686344462A6C397845B6A",
+      "product": "Products/SearchFeature.framework",
+      "product-type": "framework",
+      "dependencies": [
+        "Networking",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+      ],
+      "build-settings": {
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.example.SearchFeature",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_VERSION": "5.0",
+      },
+    }, {
+      "name": "ProfileFeature",
+      "id": "FD14A8571D1985C207FB1763",
+      "product": "Products/ProfileFeature.framework",
+      "product-type": "framework",
+      "dependencies": [
+        "SearchFeature",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+      ],
+      "build-settings": {
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.example.ProfileFeature",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_VERSION": "5.0",
+      },
+    }, {
+      "name": "Networking",
+      "id": "1C2A3FCCA013F1D3A6556364",
+      "product": "Products/Networking.framework",
+      "product-type": "framework",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+      ],
+      "package-product-members": [
+        {
+          "package": "Alamofire",
+          "product-name": "Alamofire",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.example.Networking",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_VERSION": "5.0",
+      },
+    }, {
+      "name": "ShopWidget",
+      "id": "2053D0E48537D74AAE239A30",
+      "product": "Products/ShopWidget.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+      ],
+      "build-settings": {
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.example.ShopWidget",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_VERSION": "5.0",
+      },
+    }, {
+      "name": "ShopAppTests",
+      "id": "C15D8204247EDA388FD520FA",
+      "product": "Products/ShopAppTests.xctest",
+      "product-type": "bundle.unit-test",
+      "dependencies": [
+        "ShopApp",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+      ],
+      "build-settings": {
+        "BUNDLE_LOADER": "$(TEST_HOST)",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.example.ShopAppTests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_VERSION": "5.0",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/ShopApp.app/ShopApp",
+      },
+    },
+  ],
+  "build-settings": {
+    "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+    "SDKROOT": "iphoneos",
+  },
+  "last-upgrade": "16.0",
+  "last-swift-update": "16.0",
+}

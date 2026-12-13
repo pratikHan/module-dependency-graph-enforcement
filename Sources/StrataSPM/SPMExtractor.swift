@@ -13,15 +13,20 @@ public struct SPMExtractor: Sendable {
     public var excludedPaths: [String]
     /// How many `dump-package` processes run at once.
     public var maxConcurrentLoads: Int
+    /// Warn when there's no Package.swift. Off when Xcode projects are read too, since a
+    /// pure Xcode repository has no packages.
+    public var warnsWhenEmpty: Bool
 
     public init(
         loader: any ManifestLoading = SwiftPMManifestLoader(),
         excludedPaths: [String] = [],
-        maxConcurrentLoads: Int = ProcessInfo.processInfo.activeProcessorCount
+        maxConcurrentLoads: Int = ProcessInfo.processInfo.activeProcessorCount,
+        warnsWhenEmpty: Bool = true
     ) {
         self.loader = loader
         self.excludedPaths = excludedPaths
         self.maxConcurrentLoads = max(1, maxConcurrentLoads)
+        self.warnsWhenEmpty = warnsWhenEmpty
     }
 
     public func extract(root: URL) async throws -> ExtractionResult {
@@ -33,7 +38,7 @@ public struct SPMExtractor: Sendable {
 
         let directories = PackageDiscovery.packageDirectories(in: root, excludedPaths: excludedPaths)
         var diagnostics: [Diagnostic] = []
-        if directories.isEmpty {
+        if directories.isEmpty && warnsWhenEmpty {
             diagnostics.append(Diagnostic(.warning, "No Package.swift found under \(root.path)."))
         }
 

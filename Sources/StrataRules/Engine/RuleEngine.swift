@@ -157,8 +157,14 @@ public enum RuleEngine {
         let graph = context.graph
         return graph.dependencies.compactMap { dependency in
             guard dependency.isUnused, let source = graph[dependency.from], source.isFirstParty, source.kind != .plugin else { return nil }
-            // Macro implementations and plugins are used by the build, never imported.
-            if let target = graph[dependency.to], [.macro, .plugin].contains(target.kind) { return nil }
+            if let target = graph[dependency.to] {
+                // Macro implementations and plugins are used by the build, never imported.
+                // Executables (apps, app extensions) are depended on to build and embed them.
+                if [.macro, .plugin, .executable].contains(target.kind) { return nil }
+                // Linking a system framework you don't import is harmless: Swift links
+                // imported frameworks by itself, and many projects list them anyway.
+                if target.origin == .system { return nil }
+            }
 
             let siblings = graph.dependencies(of: dependency.from)
             // A product with several modules counts as used when any of its modules is imported.

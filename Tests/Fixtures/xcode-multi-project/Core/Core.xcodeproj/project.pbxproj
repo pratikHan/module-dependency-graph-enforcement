@@ -1,0 +1,188 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3193FA9FD449AC54ECECDD95 = {
+			isa = PBXBuildFile;
+			fileRef = 4D3246899850AF4AD9BC5EA9;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		047600EEE80C1B969F155A49 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.framework;
+			includeInIndex = 0;
+			path = Core.framework;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		4D3246899850AF4AD9BC5EA9 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Core.swift;
+			sourceTree = "<group>";
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4A10A34950EE2F1ABD6FDCF3 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		CB20EE126CD21CEB73CB630C = {
+			isa = PBXGroup;
+			children = (
+				E195C2A87CA77E4CDE8680C1,
+				D8A8436E7842E6F5C4E8D948,
+			);
+			sourceTree = "<group>";
+		};
+		D8A8436E7842E6F5C4E8D948 = {
+			isa = PBXGroup;
+			children = (
+				047600EEE80C1B969F155A49,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E195C2A87CA77E4CDE8680C1 = {
+			isa = PBXGroup;
+			children = (
+				4D3246899850AF4AD9BC5EA9,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B88E0C17120F209221DDFC9F = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E03A778A78422CABE9988A7B;
+			buildPhases = (
+				0A52559030CABD60A3337194,
+				4A10A34950EE2F1ABD6FDCF3,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Core;
+			productName = Core;
+			productReference = 047600EEE80C1B969F155A49;
+			productType = com.apple.product-type.framework;
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0E9683013FCFFEC8832B32E2 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = DEFA55E90AFD2FB8AF4B33F7;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CB20EE126CD21CEB73CB630C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D8A8436E7842E6F5C4E8D948;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B88E0C17120F209221DDFC9F,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0A52559030CABD60A3337194 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3193FA9FD449AC54ECECDD95,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		15BB97B0D3A214F73EC5EA50 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+			};
+			name = Release;
+		};
+		1DC6EDA5F70AE326CD92B64D = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		A8D2C00A0CB939F3DA26BD90 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.Core;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D043FE25F76A121A5085BE03 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.Core;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		DEFA55E90AFD2FB8AF4B33F7 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1DC6EDA5F70AE326CD92B64D,
+				15BB97B0D3A214F73EC5EA50,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E03A778A78422CABE9988A7B = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A8D2C00A0CB939F3DA26BD90,
+				D043FE25F76A121A5085BE03,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = 0E9683013FCFFEC8832B32E2;
+}
