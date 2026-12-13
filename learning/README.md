@@ -16,6 +16,7 @@ automatically. In an editor, use a Markdown preview with Mermaid support.
 | 4 | [Config: strata.yml](04-config.md) | Parsing YAML as a node tree for line-accurate errors, "did you mean" via edit distance, glob matching with dynamic programming, group membership, two-phase validation |
 | 5 | [Rule engine and CLI](05-rule-engine-and-cli.md) | Rules as pure functions, re-exports and multi-module products, exceptions on cycle edges, exit codes as an interface, report design, inferring a starter config, testing the real binary |
 | 6 | [Baselines and --since](06-baseline-and-since.md) | Stable fingerprints, a ratchet that only shrinks, analyzing the merge base instead of filtering changed files, snapshots with `git archive` |
+| 7 | [Output formats](07-output-formats.md) | One report and many renderers, location fallbacks, repository-relative paths, SARIF fingerprints, JUnit semantics, GitHub workflow commands, snapshot testing, Strata checking itself |
 
 ## Reading order
 
@@ -40,4 +41,5 @@ Read them in order. Each step builds on the vocabulary of the one before it.
 | **Exception** | A documented exemption in `strata.yml`: this dependency may break this rule, for this reason. |
 | **Baseline** | A committed list of known violations (`strata-baseline.json`). `check` fails only on violations not in it. |
 | **Merge base** | The commit a branch started from: the newest commit both the branch and its target contain. |
+| **SARIF** | Static Analysis Results Interchange Format: the standard JSON format for analysis results, read by GitHub code scanning. |
 | **Cycle** | A path of arrows that leads back to where it started. |

@@ -41,7 +41,6 @@ let package = Package(
             dependencies: [
                 "StrataCore",
                 "StrataSPM",
-                "StrataXcode",
                 "StrataImports",
                 "StrataRules",
                 "StrataReporters",
@@ -53,11 +52,16 @@ let package = Package(
         .target(name: "StrataTestSupport"),
 
         .testTarget(name: "StrataCoreTests", dependencies: ["StrataCore", "StrataTestSupport"]),
-        .testTarget(name: "StrataSPMTests", dependencies: ["StrataSPM", "StrataTestSupport"]),
-        .testTarget(name: "StrataXcodeTests", dependencies: ["StrataXcode", "StrataTestSupport"]),
-        .testTarget(name: "StrataImportsTests", dependencies: ["StrataImports", "StrataSPM", "StrataTestSupport"]),
+        .testTarget(name: "StrataSPMTests", dependencies: ["StrataCore", "StrataSPM", "StrataTestSupport"]),
+        .testTarget(name: "StrataXcodeTests", dependencies: ["StrataXcode"]),
+        .testTarget(name: "StrataImportsTests", dependencies: ["StrataCore", "StrataImports", "StrataSPM", "StrataTestSupport"]),
+        // Depends on StrataCLI so that `swift test` builds the binary these tests run.
         .testTarget(name: "StrataCLITests", dependencies: ["StrataCLI", "StrataTestSupport"]),
-        .testTarget(name: "StrataRulesTests", dependencies: ["StrataRules", "StrataSPM", "StrataImports", "StrataTestSupport"]),
-        .testTarget(name: "StrataReportersTests", dependencies: ["StrataReporters", "StrataTestSupport"]),
+        .testTarget(name: "StrataRulesTests", dependencies: ["StrataCore", "StrataRules", "StrataSPM", "StrataImports", "StrataTestSupport"]),
+        .testTarget(
+            name: "StrataReportersTests",
+            dependencies: ["StrataCore", "StrataRules", "StrataReporters"],
+            exclude: ["Snapshots"]  // expected outputs, read from disk by the tests
+        ),
     ]
 )

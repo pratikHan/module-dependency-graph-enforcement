@@ -25,6 +25,9 @@ jobs:
         run: swift build
       - name: Test
         run: swift test
+      - name: Check Strata's own architecture
+        # Dogfooding: strata.yml describes Strata's layers. Violations show as annotations.
+        run: .build/debug/strata check --format github
 
   linux:
     name: Linux (SPM-only support)

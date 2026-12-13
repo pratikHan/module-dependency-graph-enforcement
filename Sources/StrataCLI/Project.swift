@@ -21,6 +21,8 @@ struct Failure: Error {}
 struct Analysis {
     var graph: ModuleGraph
     var result: CheckResult
+    /// The manifest declaring each module, for reports.
+    var manifests: [String: String]
     /// Warnings from extraction and config resolution.
     var warnings: [Diagnostic]
     /// Problems that make the result unreliable, such as a manifest that didn't load.
@@ -36,6 +38,7 @@ struct Analysis {
         return Analysis(
             graph: extraction.graph,
             result: RuleEngine.check(extraction.graph, against: resolved),
+            manifests: extraction.manifests,
             warnings: diagnostics.filter { $0.severity == .warning },
             errors: diagnostics.filter { $0.severity == .error }
         )

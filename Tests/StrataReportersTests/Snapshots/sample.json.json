@@ -1,0 +1,143 @@
+{
+  "comparisons" : [
+    {
+      "file" : "strata-baseline.json",
+      "fixed" : [
+        {
+          "from" : "App",
+          "key" : "no_implicit_dependencies App -> Domain",
+          "reason" : "r",
+          "rule" : "no_implicit_dependencies",
+          "to" : "Domain"
+        }
+      ],
+      "hidden" : 2,
+      "kind" : "baseline"
+    },
+    {
+      "commit" : "304fc38",
+      "hidden" : 1,
+      "kind" : "since",
+      "ref" : "main"
+    }
+  ],
+  "configFile" : "strata.yml",
+  "diagnostics" : [
+    {
+      "file" : "strata.yml",
+      "line" : 4,
+      "message" : "Pattern 'Serach*' in group 'features' matches no module.",
+      "severity" : "warning"
+    }
+  ],
+  "exempted" : [
+    {
+      "exception" : {
+        "from" : "Legacy*",
+        "line" : 21,
+        "reason" : "JIRA-1234, 100% temporary",
+        "rule" : "features-isolated",
+        "to" : "ProfileFeature"
+      },
+      "from" : "LegacyFeature",
+      "key" : "features-isolated LegacyFeature -> ProfileFeature",
+      "rule" : "features-isolated",
+      "to" : "ProfileFeature"
+    }
+  ],
+  "formatVersion" : 1,
+  "rules" : [
+    {
+      "description" : "Talk through \"interfaces\" & <protocols>.",
+      "id" : "features-isolated",
+      "severity" : "error"
+    },
+    {
+      "description" : "Each layer may only depend on the layers below it: app → features.",
+      "id" : "layers",
+      "severity" : "error"
+    },
+    {
+      "description" : "Modules must not depend on each other in a cycle.",
+      "id" : "no_cycles",
+      "severity" : "error"
+    },
+    {
+      "description" : "Every declared dependency must be imported.",
+      "id" : "no_unused_dependencies",
+      "severity" : "warning"
+    }
+  ],
+  "summary" : {
+    "dependencies" : 30,
+    "errors" : 2,
+    "exempted" : 1,
+    "modules" : 12,
+    "warnings" : 1
+  },
+  "tool" : {
+    "name" : "strata",
+    "version" : "0.1.0-dev"
+  },
+  "unusedExceptions" : [
+    {
+      "from" : "OldFeature",
+      "line" : 25,
+      "reason" : "Removed.",
+      "to" : "Domain"
+    }
+  ],
+  "violations" : [
+    {
+      "from" : "SearchFeature",
+      "hint" : "Talk through \"interfaces\" & <protocols>.",
+      "key" : "features-isolated SearchFeature -> ProfileFeature",
+      "locations" : [
+        {
+          "file" : "Sources/Search Feature/Search.swift",
+          "line" : 3
+        }
+      ],
+      "reason" : "'features' must not depend on 'features'.",
+      "rule" : "features-isolated",
+      "severity" : "error",
+      "to" : "ProfileFeature"
+    },
+    {
+      "cycle" : [
+        "Core",
+        "Utilities",
+        "Core"
+      ],
+      "from" : "Core",
+      "key" : "no_cycles Core,Utilities",
+      "locations" : [
+        {
+          "file" : "Sources/Core/Core.swift",
+          "line" : 1
+        },
+        {
+          "file" : "Sources/Utilities/Utilities.swift",
+          "line" : 2
+        }
+      ],
+      "reason" : "Dependency cycle: Core → Utilities → Core.",
+      "rule" : "no_cycles",
+      "severity" : "error",
+      "to" : "Utilities"
+    },
+    {
+      "from" : "CheckoutFeature",
+      "key" : "no_unused_dependencies CheckoutFeature -> Analytics",
+      "locations" : [
+        {
+          "file" : "Packages/Checkout/Package.swift"
+        }
+      ],
+      "reason" : "'CheckoutFeature' declares a dependency on 'Analytics' but never imports it.",
+      "rule" : "no_unused_dependencies",
+      "severity" : "warning",
+      "to" : "Analytics"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# Strata checks its own architecture. CI runs `strata check` on this repository.
+version: 1
+exclude: [Tests/Fixtures]   # sample projects with deliberate violations
+
+groups:
+  cli: StrataCLI
+  reporters: StrataReporters
+  rules: StrataRules
+  extractors: [StrataSPM, StrataXcode, StrataImports]
+  core: StrataCore
+  test_support: StrataTestSupport
+
+# Top layer first. Each layer may only depend on the layers below it.
+layers: [cli, reporters, rules, extractors, core]
+
+rules:
+  - id: core-has-no-dependencies
+    from: core
+    deny_modules: [ArgumentParser, Yams]
+    message: "StrataCore depends on nothing, so other tools can embed it."
+
+  - id: extractors-are-independent
+    from: extractors
+    deny: extractors
+    message: "Each extractor stands alone; code they share belongs in StrataCore."
+
+  - id: no-test-code-in-libraries
+    from: [cli, reporters, rules, extractors, core]
+    deny: test_support
+
+exceptions:
+  - from: StrataXcode
+    to: StrataCore
+    rule: no_unused_dependencies
+    reason: "StrataXcode is a placeholder until the Xcode extractor (build step 8)."
+  - from: StrataCLITests
+    to: StrataCLI
+    rule: no_unused_dependencies
+    reason: "Declared so that `swift test` builds the strata binary the CLI tests run."

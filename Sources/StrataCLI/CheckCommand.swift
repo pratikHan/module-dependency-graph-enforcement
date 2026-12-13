@@ -33,6 +33,15 @@ struct CheckCommand: AsyncParsableCommand {
     @Option(help: "Only report violations that are new since the merge base with this git ref, e.g. main.")
     var since: String?
 
+    @Option(help: "Output format: text, json, sarif, junit or github.")
+    var format: ReportFormat = .text
+
+    @Option(
+        name: .customLong("report"),
+        help: ArgumentHelp("Also write a report to a file, as FORMAT=PATH. Repeatable.", valueName: "format=path")
+    )
+    var reports: [ReportDestination] = []
+
     @Flag(help: "Fail on warnings too.")
     var strict = false
 
@@ -90,9 +99,15 @@ struct CheckCommand: AsyncParsableCommand {
                 configFile: configFile,
                 moduleCount: scope.modules,
                 dependencyCount: scope.dependencies,
-                comparisons: comparisons
+                comparisons: comparisons,
+                rules: config.activeRules,
+                manifests: analysis.manifests,
+                repositoryPathPrefix: await repositoryPathPrefix(of: project.root)
             )
-            print(TextReporter(useColor: Output.useColor(disabled: noColor)).render(report), terminator: "")
+            for destination in reports {
+                try write(destination.format.reporter().render(report), to: destination.path)
+            }
+            print(format.reporter(useColor: Output.useColor(disabled: noColor)).render(report), terminator: "")
 
             if result.errorCount > 0 || (strict && result.warningCount > 0) {
                 throw ExitCode(Exit.violations)
@@ -118,6 +133,24 @@ struct CheckCommand: AsyncParsableCommand {
             throw Failure()
         } catch {
             Output.error("Couldn't read \(url.path): \(error.localizedDescription)")
+            throw Failure()
+        }
+    }
+
+    /// GitHub wants paths relative to the repository. Outside a git repository, the
+    /// project root is the best guess.
+    private func repositoryPathPrefix(of root: URL) async -> String {
+        guard format == .sarif || format == .github || format == .junit
+            || reports.contains(where: { [.sarif, .github, .junit].contains($0.format) })
+        else { return "" }
+        return (try? await Git.run(["rev-parse", "--show-prefix"], in: root)) ?? ""
+    }
+
+    private func write(_ text: String, to path: String) throws {
+        do {
+            try text.write(to: URL(fileURLWithPath: path), atomically: true, encoding: .utf8)
+        } catch {
+            Output.error("Couldn't write \(path): \(error.localizedDescription)")
             throw Failure()
         }
     }

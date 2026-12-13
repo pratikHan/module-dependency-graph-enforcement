@@ -1,0 +1,10 @@
+::warning file=ios/strata.yml,line=4,title=Strata::Pattern 'Serach*' in group 'features' matches no module.
+::warning file=ios/strata.yml,line=25,title=Strata::The exception OldFeature → Domain no longer matches anything. Remove it.
+::error file=ios/Sources/Search Feature/Search.swift,line=3,title=Strata%3A features-isolated::SearchFeature → ProfileFeature: 'features' must not depend on 'features'.%0ATalk through "interfaces" & <protocols>.
+::error file=ios/Sources/Core/Core.swift,line=1,title=Strata%3A no_cycles::Core → Utilities → Core: Dependency cycle: Core → Utilities → Core.%0AAlso: ios/Sources/Utilities/Utilities.swift:2
+::warning file=ios/Packages/Checkout/Package.swift,title=Strata%3A no_unused_dependencies::CheckoutFeature → Analytics: 'CheckoutFeature' declares a dependency on 'Analytics' but never imports it.
+2 violations already recorded in strata-baseline.json are hidden.
+1 violation recorded in strata-baseline.json is fixed. Run `strata baseline` to remove it:
+  no_implicit_dependencies: App → Domain
+Compared with main (304fc38): 1 violation that already existed there is hidden.
+✗ 2 new errors, 1 new warning in 12 modules (30 dependencies).

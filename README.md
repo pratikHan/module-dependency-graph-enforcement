@@ -43,6 +43,39 @@ For pull requests, compare with the branch you merge into:
 strata check --since origin/main   # only violations this branch introduces
 ```
 
+## In CI
+
+`--format` picks what goes to stdout (`text`, `json`, `sarif`, `junit` or `github`). `--report FORMAT=PATH` writes extra files from the same run.
+
+On GitHub Actions, this shows violations as annotations on the pull request and uploads them to code scanning:
+
+```yaml
+name: Architecture
+on: pull_request
+
+permissions:
+  contents: read
+  security-events: write   # for the SARIF upload
+
+jobs:
+  strata:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # --since needs the history
+      - name: Build Strata
+        run: |
+          git clone --depth 1 https://github.com/pratikHan/module-dependency-graph-enforcement /tmp/strata
+          swift build -c release --package-path /tmp/strata
+      - name: Check architecture
+        run: /tmp/strata/.build/release/strata check --since origin/${{ github.base_ref }} --format github --report sarif=strata.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: strata.sarif
+```
+
 ## Example
 
 ```yaml
@@ -103,7 +136,7 @@ $ strata check
 | `no_unused_dependencies` | warning | declared dependencies that are never imported |
 | `limits` | warning | modules above a fan-in, fan-out, depth or transitive-dependency limit |
 
-Exit codes: `0` no (new) errors, `1` rules broken (`--strict` also counts warnings), `2` Strata couldn't run (invalid config, unreadable project or manifest, bad git ref).
+Exit codes: `0` no (new) errors, `1` rules broken (`--strict` also counts warnings), `2` Strata couldn't run (invalid config, unreadable project or manifest, bad git ref, unwritable report), `64` invalid command-line arguments.
 
 ## Roadmap
 
@@ -112,7 +145,7 @@ Exit codes: `0` no (new) errors, `1` rules broken (`--strict` also counts warnin
 - [x] Layering rules, allow/deny, banned modules, cycles, size limits, documented exceptions
 - [x] `strata init` and `strata check` with text output
 - [x] Baseline mode for legacy codebases, and `--since <ref>` for pull requests
-- [ ] JSON, SARIF, JUnit and GitHub annotation output
+- [x] JSON, SARIF, JUnit and GitHub annotation output
 - [ ] Xcode project support
 - [ ] Graph exports (DOT, Mermaid, interactive HTML), `explain`, `metrics`, `diff`
 - [ ] SPM command plugin, Homebrew

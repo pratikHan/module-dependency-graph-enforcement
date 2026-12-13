@@ -12,7 +12,7 @@ import StrataRules
 ///         Sources/SearchFeature/SearchScreen.swift:3
 ///
 ///     ✗ 1 error in 8 modules (11 dependencies)
-public struct TextReporter: Sendable {
+public struct TextReporter: Reporter {
     public var useColor: Bool
 
     public init(useColor: Bool) {
@@ -36,7 +36,7 @@ public struct TextReporter: Sendable {
             return severityA != severityB ? severityA == .error : a < b
         }
         for rule in rules {
-            sections.append(render(rule: rule, byRule[rule]!))
+            sections.append(render(rule: rule, byRule[rule]!, in: report))
         }
 
         let result = report.result
@@ -95,7 +95,7 @@ public struct TextReporter: Sendable {
         return (location.isEmpty ? "" : location + ": ") + severity + ": " + diagnostic.message
     }
 
-    func render(rule: String, _ violations: [Violation]) -> String {
+    func render(rule: String, _ violations: [Violation], in report: Report) -> String {
         let isError = violations[0].severity == .error
         let marker = isError ? style("✗", .red, .bold) : style("!", .yellow, .bold)
         let severity = isError ? style("error", .red) : style("warning", .yellow)
@@ -107,8 +107,8 @@ public struct TextReporter: Sendable {
             lines.append("")
             lines.append("  " + style(title(of: violation), .bold))
             lines.append("    " + violation.reason)
-            for location in violation.locations {
-                lines.append("    " + style(location.description, .dim))
+            for (file, line) in report.locations(of: violation) {
+                lines.append("    " + style(line.map { "\(file):\($0)" } ?? file, .dim))
             }
         }
         return lines.joined(separator: "\n")

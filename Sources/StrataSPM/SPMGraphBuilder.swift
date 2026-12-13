@@ -37,6 +37,7 @@ enum SPMGraphBuilder {
                     continue
                 }
                 packageOfModule[target.name] = packagePath
+                result.manifests[target.name] = manifestPath
 
                 let directory = sourceDirectory(of: target, in: package.directory).relativePath(from: root)
                 result.graph.add(module(for: target, packageName: package.manifest.name, path: directory))

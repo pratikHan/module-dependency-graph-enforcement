@@ -83,6 +83,7 @@ Tests/
   Fixtures/                   ← small sample projects to run Strata against
 .github/workflows/ci.yml      ← CI
 learning/                     ← these notes
+strata.yml                    ← Strata's own architecture rules (added in step 7)
 ```
 
 ## 4. Test fixtures
