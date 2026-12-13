@@ -49,7 +49,14 @@ struct Analysis {
 struct Project {
     let root: URL
 
-    init(path: String) throws {
+    init(path: String, environment: [String: String] = ProcessInfo.processInfo.environment) throws {
+        // In an Xcode Run Script phase with User Script Sandboxing on (the default for new
+        // projects), a script may only read the files listed as its inputs. Strata reads the
+        // whole repository, so it would see part of it, or nothing, and report nonsense.
+        if environment["ENABLE_USER_SCRIPT_SANDBOXING"] == "YES" {
+            Output.error("Xcode's User Script Sandboxing stops Strata from reading the project. Turn it off for the target that runs Strata: Build Settings → User Script Sandboxing → No (ENABLE_USER_SCRIPT_SANDBOXING = NO).")
+            throw Failure()
+        }
         let root = URL(fileURLWithPath: path).standardizedFileURL
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: root.path, isDirectory: &isDirectory), isDirectory.boolValue else {

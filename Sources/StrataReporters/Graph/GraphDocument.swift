@@ -12,6 +12,9 @@ public struct GraphDocument: Sendable {
     public var groupsOfModule: [String: [String]]
     /// Violations whose edges are in `graph`.
     public var violations: [Violation]
+    /// Violations left out because their modules aren't drawn (system frameworks,
+    /// external packages, or outside `--focus`), so a summary can say they exist.
+    public var hiddenViolationCount: Int
 
     public init(
         title: String,
@@ -30,6 +33,7 @@ public struct GraphDocument: Sendable {
         self.violations = violations.filter { violation in
             violation.edges.contains { names.contains($0.from) && ($0.to.map(names.contains) ?? true) }
         }
+        self.hiddenViolationCount = violations.count - self.violations.count
     }
 
     /// How a dependency is known: drawn as the line style.

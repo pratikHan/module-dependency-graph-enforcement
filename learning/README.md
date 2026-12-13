@@ -20,6 +20,7 @@ automatically. In an editor, use a Markdown preview with Mermaid support.
 | 8 | [Xcode extractor](08-xcode-extractor.md) | Xcode 27's new project format, module names from build settings, synchronized folders, cross-project references in two passes, joining Xcode and packages one layer up, fixtures validated by Xcode itself |
 | 9 | [Seeing the graph](09-graph-exports.md) | Sugiyama layout with dummy nodes, encoding evidence vs verdict, a self-contained HTML report, Mermaid/DOT quirks, explain/metrics/diff, verifying output by rendering it |
 | 10 | [Distribution](10-distribution.md) | Command plugins and their sandbox, issues in Xcode, universal binaries, artifact bundles, Homebrew, a release workflow tested before its first run |
+| 11 | [Docs and the example](11-docs-and-example.md) | An example that rots realistically, docs tested against real output, honest summaries, Xcode's script sandbox, a pre-commit hook, release readiness |
 
 ## Reading order
 

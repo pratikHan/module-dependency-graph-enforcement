@@ -1,0 +1,21 @@
+#!/bin/sh
+# Strata pre-commit hook: blocks commits that add architecture violations.
+# Install: cp scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+# Only run when something Strata reads is staged.
+git diff --cached --name-only | grep -qE '\.(swift|h|m|mm)$|Package\.swift$|\.pbxproj$|\.xcproj$|strata\.yml$|strata-baseline\.json$' || exit 0
+
+if ! command -v strata >/dev/null 2>&1; then
+    echo "strata isn't installed; skipping the architecture check." >&2
+    exit 0
+fi
+
+# Compare with the last commit, so only violations this commit adds block it.
+# Strata reads the working tree, so unstaged changes count too.
+if git rev-parse -q --verify HEAD >/dev/null; then
+    set -- --since HEAD
+fi
+strata check "$@" || {
+    echo "Commit blocked by Strata. Fix the violations above, or commit with --no-verify." >&2
+    exit 1
+}

@@ -1,6 +1,6 @@
 # Strata checks its own architecture. CI runs `strata check` on this repository.
 version: 1
-exclude: [Tests/Fixtures]   # sample projects with deliberate violations
+exclude: [Tests/Fixtures, Examples]   # sample projects with deliberate violations
 
 groups:
   cli: StrataCLI

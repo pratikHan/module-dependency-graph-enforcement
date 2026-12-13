@@ -20,6 +20,11 @@ struct CLI {
     }()
 
     static func run(_ arguments: String..., in workingDirectory: URL? = nil) throws -> Result {
+        try run(arguments, in: workingDirectory)
+    }
+
+    /// `extraEnvironment` is added to this process's environment.
+    static func run(_ arguments: [String], in workingDirectory: URL? = nil, extraEnvironment: [String: String] = [:]) throws -> Result {
         // Files instead of pipes: no buffer can fill up, so no deadlock to worry about.
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("strata-cli-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -32,6 +37,7 @@ struct CLI {
         process.executableURL = binary
         process.arguments = arguments
         process.currentDirectoryURL = workingDirectory
+        process.environment = ProcessInfo.processInfo.environment.merging(extraEnvironment) { _, new in new }
         process.standardOutput = try FileHandle(forWritingTo: out)
         process.standardError = try FileHandle(forWritingTo: err)
         try process.run()
@@ -71,6 +77,19 @@ func temporaryFile(_ contents: String, name: String = "strata.yml") throws -> UR
         #expect(result.stdout.contains("CheckoutFeature → Analytics"))
         #expect(result.stdout.hasSuffix("✗ 1 error, 1 warning in 7 modules (12 dependencies).\n"))
         #expect(!result.stdout.contains("\u{1B}["), "no colors when output isn't a terminal")
+    }
+
+    @Test func xcodeScriptSandboxingIsExplainedNotMisread() throws {
+        // In a sandboxed Xcode Run Script phase Strata can't read the project. It must say
+        // why and fail, not report on whatever it could read.
+        let result = try CLI.run(["check", Fixtures.url("spm-layered").path], extraEnvironment: ["ENABLE_USER_SCRIPT_SANDBOXING": "YES"])
+        #expect(result.status == 2)
+        #expect(result.stdout == "")
+        #expect(result.stderr.hasPrefix("error: Xcode's User Script Sandboxing stops Strata from reading the project."))
+        #expect(result.stderr.contains("ENABLE_USER_SCRIPT_SANDBOXING = NO"))
+
+        let off = try CLI.run(["check", Fixtures.url("spm-layered").path], extraEnvironment: ["ENABLE_USER_SCRIPT_SANDBOXING": "NO"])
+        #expect(off.status == 0)
     }
 
     @Test func cyclesExitOne() throws {

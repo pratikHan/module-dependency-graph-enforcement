@@ -1,0 +1,39 @@
+# The architecture RottingShop was designed with. The code has drifted from it;
+# `strata check` shows where.
+version: 1
+
+groups:
+  app: App
+  features: "*Feature"
+  interfaces: "*Interface"
+  data: [Networking, Persistence]
+  domain: Domain
+  shared: [DesignSystem, Utilities]
+
+# Top layer first. Each layer may only depend on the layers below it.
+layers: [app, features, interfaces, data, domain, shared]
+
+rules:
+  - id: features-isolated
+    from: features
+    deny: features
+    message: "Features talk to each other through *Interface modules, so each one builds and tests alone."
+
+  - id: pure-domain
+    from: domain
+    deny_modules: [UIKit, SwiftUI, AppKit]
+    message: "The domain layer is plain Swift: no UI frameworks."
+
+  - no_unused_dependencies: warning
+
+  # Utilities is meant to be small. Warn when it turns into a module everything needs.
+  - limits:
+      id: small-shared-modules
+      from: shared
+      max_fan_in: 8
+
+exceptions:
+  - from: CartFeature
+    to: CheckoutFeature
+    rule: features-isolated
+    reason: "SHOP-212: checkout moves behind CheckoutInterface in the payments rewrite."

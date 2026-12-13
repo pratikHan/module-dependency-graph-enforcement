@@ -74,7 +74,8 @@ public struct HTMLExporter: Sendable {
                 modules: document.graph.modules.filter(\.isFirstParty).count,
                 dependencies: document.graph.dependencies.count,
                 errors: document.violations.filter { $0.severity == .error }.count,
-                warnings: document.violations.filter { $0.severity == .warning }.count
+                warnings: document.violations.filter { $0.severity == .warning }.count,
+                notShown: document.hiddenViolationCount
             )
         }
     }
@@ -124,6 +125,8 @@ public struct HTMLExporter: Sendable {
         var dependencies: Int
         var errors: Int
         var warnings: Int
+        /// Violations on modules that aren't drawn.
+        var notShown: Int
     }
 
     // MARK: - Page
@@ -162,6 +165,7 @@ public struct HTMLExporter: Sendable {
     .summary { color: var(--muted); }
     .summary .errors { color: var(--edge-error); font-weight: 600; }
     .summary .warnings { color: var(--edge-warning); font-weight: 600; }
+    .summary .not-shown { text-decoration: underline dotted; cursor: help; }
     .controls { display: flex; gap: 8px; align-items: center; margin-left: auto; flex-wrap: wrap; }
     input[type=search] { font: inherit; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px;
                          background: var(--bg); color: var(--text); width: 200px; max-width: 50vw; }
@@ -267,8 +271,15 @@ public struct HTMLExporter: Sendable {
       document.getElementById("title").textContent = data.title;
       const summary = document.getElementById("summary");
       summary.append(`${data.summary.modules} modules · ${data.summary.dependencies} dependencies`);
-      if (data.summary.errors) { summary.append(" · "); summary.append(html("span", `${data.summary.errors} errors`, "errors")); }
-      if (data.summary.warnings) { summary.append(" · "); summary.append(html("span", `${data.summary.warnings} warnings`, "warnings")); }
+      const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+      if (data.summary.errors) { summary.append(" · "); summary.append(html("span", count(data.summary.errors, "error"), "errors")); }
+      if (data.summary.warnings) { summary.append(" · "); summary.append(html("span", count(data.summary.warnings, "warning"), "warnings")); }
+      if (data.summary.notShown) {
+        summary.append(" · ");
+        const more = html("span", `${count(data.summary.notShown, "more violation")} on modules not shown`, "not-shown");
+        more.title = "Run strata check for every violation, or strata graph --system --external to draw every module.";
+        summary.append(more);
+      }
       const legend = document.getElementById("legend");
       data.layers.forEach((layer, index) => {
         const item = html("span", undefined, "legend-item");

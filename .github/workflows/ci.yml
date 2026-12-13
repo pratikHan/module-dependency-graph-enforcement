@@ -30,6 +30,9 @@ jobs:
         run: .build/debug/strata check --format github
       - name: SwiftPM plugin, end to end
         run: scripts/test-plugin.sh
+      - name: The example app builds, rot and all
+        # Its README says so; `swift test` checks what Strata reports for it.
+        run: swift build --package-path Examples/RottingShop
 
   linux:
     name: Linux (SPM-only support)

@@ -61,6 +61,8 @@ let sampleDocument: GraphDocument = {
     @Test func violationsOutsideTheGraphAreDropped() {
         let focused = GraphDocument(title: "t", graph: sampleDocument.graph.neighborhood(of: "Core", depth: 1), violations: sampleDocument.violations)
         #expect(focused.violations.map(\.ruleID) == ["no_cycles"])
+        #expect(focused.hiddenViolationCount == 3, "so the summary can still say they exist")
+        #expect(sampleDocument.hiddenViolationCount == 0)
     }
 }
 
@@ -130,6 +132,8 @@ let sampleDocument: GraphDocument = {
         #expect(analytics["evidence"] as? String == "declaredOnly")
         #expect(analytics["verdict"] as? String == "warning")
         #expect((analytics["via"] as? [Any])?.isEmpty == false, "it skips rows")
+        let summary = try #require(data["summary"] as? [String: Any])
+        #expect(summary["errors"] as? Int == 3 && summary["warnings"] as? Int == 1 && summary["notShown"] as? Int == 0)
     }
 
     static let node: String? = ["/opt/homebrew/bin/node", "/usr/local/bin/node", "/usr/bin/node"].first { FileManager.default.isExecutableFile(atPath: $0) }

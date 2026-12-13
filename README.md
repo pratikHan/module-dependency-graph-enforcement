@@ -6,6 +6,8 @@ Architecture rules for modular iOS apps, enforced in CI.
 
 Strata reads your module graph from Swift packages and Xcode projects (including Xcode 27's new project format, multi-project workspaces and Tuist-generated projects), along with the actual `import` statements in your source. It checks them against layering rules you declare, such as "Feature modules may only depend on Interfaces". Any violation fails the build, with the file and line of the offending import.
 
+**See it in two minutes:** [RottingShop](Examples/RottingShop) is a small app whose architecture has quietly rotted. Clone this repository, `swift build -c release`, then run `../../.build/release/strata check` inside `Examples/RottingShop`. The [documentation](docs/README.md) covers the config, every rule, CI and Xcode.
+
 ## Install
 
 Strata needs macOS 14 or later.
@@ -90,13 +92,14 @@ swift package strata explain A B     # any command works
 swift package --disable-sandbox strata baseline   # commands that write files need the sandbox off
 ```
 
-**Xcode.** The same plugin appears in the project's context menu (*Strata*), and reports violations in the Issue navigator. To check on every build instead, add a Run Script build phase:
+**Xcode.** The same plugin appears in the project's context menu (*Strata*), and reports violations in the Issue navigator. To check on every build instead, add a Run Script build phase, and set **User Script Sandboxing** to **No** for that target (the sandbox only lets scripts read their declared input files):
 
 ```sh
+export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"   # Xcode's PATH doesn't include Homebrew
 strata check "$SRCROOT" --format xcode
 ```
 
-`--format xcode` prints `path:line: error: …` lines, which Xcode turns into issues linked to the offending `import`.
+`--format xcode` prints `path:line: error: …` lines, which Xcode turns into issues linked to the offending `import`. See [CI, Xcode and git hooks](docs/integrations.md) for the details, a pre-commit hook and other CI systems.
 
 ## In CI
 
@@ -204,7 +207,17 @@ Exit codes: `0` no (new) errors, `1` rules broken (`--strict` also counts warnin
 - [x] Xcode projects: `.pbxproj` and Xcode 27's `.xcproj`, local packages, cross-project workspaces
 - [x] Graph exports (DOT, Mermaid, interactive HTML), `explain`, `metrics`, `diff`
 - [x] SwiftPM and Xcode command plugin, `--format xcode`, release binaries and artifact bundle, Homebrew formula
+- [x] Documentation, the RottingShop example, a pre-commit hook
 - [ ] First release (v0.1.0)
+
+## Documentation
+
+- [Configuration](docs/configuration.md): every key in `strata.yml`
+- [Rules](docs/rules.md): what each rule checks, ignores, and how to fix a violation
+- [Commands](docs/commands.md)
+- [CI, Xcode and git hooks](docs/integrations.md): GitHub Actions, GitLab and other CI, Xcode build phases, a pre-commit hook
+- [Alternatives](docs/alternatives.md): SwiftPM, Tuist, SwiftLint, Harmonize
+- [*Architecture rots quietly*](docs/blog/architecture-rots-quietly.md): why module boundaries erode, and a walkthrough on RottingShop
 
 ## How it's built
 
