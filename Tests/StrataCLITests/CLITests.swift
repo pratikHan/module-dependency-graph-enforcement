@@ -19,7 +19,7 @@ struct CLI {
             .appendingPathComponent(".build/debug/strata")
     }()
 
-    static func run(_ arguments: String...) throws -> Result {
+    static func run(_ arguments: String..., in workingDirectory: URL? = nil) throws -> Result {
         // Files instead of pipes: no buffer can fill up, so no deadlock to worry about.
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("strata-cli-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -31,6 +31,7 @@ struct CLI {
         let process = Process()
         process.executableURL = binary
         process.arguments = arguments
+        process.currentDirectoryURL = workingDirectory
         process.standardOutput = try FileHandle(forWritingTo: out)
         process.standardError = try FileHandle(forWritingTo: err)
         try process.run()

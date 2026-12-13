@@ -43,6 +43,22 @@ For pull requests, compare with the branch you merge into:
 strata check --since origin/main   # only violations this branch introduces
 ```
 
+## Exploring the graph
+
+```sh
+strata graph                                # interactive HTML report → strata-graph.html
+strata graph --format mermaid               # paste into a README or PR (GitHub renders it)
+strata graph --format dot | dot -Tsvg > graph.svg
+strata graph --focus SearchFeature --depth 2
+strata explain SearchFeature Persistence    # every path, and how each step is declared or imported
+strata metrics --sort impact                # fan-in/out, instability, depth, "changing this rebuilds N modules"
+strata diff main...HEAD --format markdown   # what this branch changes in the graph, as a PR comment
+```
+
+The HTML report is a single file with no network access: layers colored, violations and cycles highlighted, search, and a click-for-details panel.
+
+![The HTML report](learning/images/graph-report.png)
+
 ## In CI
 
 `--format` picks what goes to stdout (`text`, `json`, `sarif`, `junit` or `github`). `--report FORMAT=PATH` writes extra files from the same run.
@@ -147,7 +163,7 @@ Exit codes: `0` no (new) errors, `1` rules broken (`--strict` also counts warnin
 - [x] Baseline mode for legacy codebases, and `--since <ref>` for pull requests
 - [x] JSON, SARIF, JUnit and GitHub annotation output
 - [x] Xcode projects: `.pbxproj` and Xcode 27's `.xcproj`, local packages, cross-project workspaces
-- [ ] Graph exports (DOT, Mermaid, interactive HTML), `explain`, `metrics`, `diff`
+- [x] Graph exports (DOT, Mermaid, interactive HTML), `explain`, `metrics`, `diff`
 - [ ] SPM command plugin, Homebrew
 
 ## How it's built

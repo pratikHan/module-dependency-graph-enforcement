@@ -1,0 +1,37 @@
+digraph "Sample \"app\" <graph>" {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, label="Sample \"app\" <graph>", labelloc=t, nodesep=0.35, ranksep=0.7];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#ffffff", color="#94a3b8"];
+  edge [color="#64748b", arrowsize=0.7];
+
+  subgraph "cluster_0_app" {
+    label="app"; style="rounded,filled"; fillcolor="#eff6ff"; color="#93c5fd";
+    "App";
+  }
+
+  subgraph "cluster_1_features" {
+    label="features"; style="rounded,filled"; fillcolor="#f0fdf4"; color="#86efac";
+    "ProfileFeature";
+    "SearchFeature";
+  }
+
+  subgraph "cluster_2_core" {
+    label="core"; style="rounded,filled"; fillcolor="#fffbeb"; color="#fcd34d";
+    "Core" [color="#7c3aed", penwidth=2];
+    "Domain";
+    "Utilities" [color="#7c3aed", penwidth=2];
+  }
+
+  "Alamofire" [style="rounded,filled,dashed", fillcolor="#f1f5f9"];
+  "Analytics";
+
+  "App" -> "Analytics" [style=dotted, color="#d97706", penwidth=2, tooltip="no_unused_dependencies: 'App' declares 'Analytics' but never imports it."];
+  "App" -> "ProfileFeature";
+  "App" -> "SearchFeature";
+  "Core" -> "Utilities" [color="#7c3aed", penwidth=2, tooltip="no_cycles: Dependency cycle: Core → Utilities → Core."];
+  "Domain" -> "Core";
+  "ProfileFeature" -> "Domain" [style=dashed, color="#dc2626", penwidth=2, tooltip="no_implicit_dependencies: 'ProfileFeature' imports 'Domain' but doesn't declare it."];
+  "ProfileFeature" -> "SearchFeature" [color="#dc2626", penwidth=2, tooltip="features-isolated: 'features' must not depend on 'features'."];
+  "SearchFeature" -> "Alamofire";
+  "SearchFeature" -> "Domain";
+  "Utilities" -> "Core" [style=dashed, color="#7c3aed", penwidth=2, tooltip="no_cycles: Dependency cycle: Core → Utilities → Core."];
+}

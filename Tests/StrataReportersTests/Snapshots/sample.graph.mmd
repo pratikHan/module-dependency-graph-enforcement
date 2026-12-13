@@ -1,0 +1,35 @@
+flowchart TD
+    subgraph L0["app"]
+        m2["App"]
+    end
+    style L0 fill:#eff6ff,stroke:#93c5fd
+    subgraph L1["features"]
+        m5["ProfileFeature"]
+        m6["SearchFeature"]
+    end
+    style L1 fill:#f0fdf4,stroke:#86efac
+    subgraph L2["core"]
+        m3["Core"]:::cycle
+        m4["Domain"]
+        m7["Utilities"]:::cycle
+    end
+    style L2 fill:#fffbeb,stroke:#fcd34d
+    m0["Alamofire"]:::external
+    m1["Analytics"]
+    m2 --> m1
+    m2 --> m5
+    m2 --> m6
+    m3 --> m7
+    m4 --> m3
+    m5 --> m4
+    m5 --> m6
+    m6 --> m0
+    m6 --> m4
+    m7 --> m3
+    linkStyle 0 stroke-dasharray:2 4,stroke:#d97706,stroke-width:2px
+    linkStyle 3 stroke:#7c3aed,stroke-width:2px
+    linkStyle 5 stroke-dasharray:6 4,stroke:#dc2626,stroke-width:2px
+    linkStyle 6 stroke:#dc2626,stroke-width:2px
+    linkStyle 9 stroke-dasharray:6 4,stroke:#7c3aed,stroke-width:2px
+    classDef external fill:#f1f5f9,stroke:#94a3b8,stroke-dasharray:4 3
+    classDef cycle stroke:#7c3aed,stroke-width:2px

@@ -18,6 +18,7 @@ automatically. In an editor, use a Markdown preview with Mermaid support.
 | 6 | [Baselines and --since](06-baseline-and-since.md) | Stable fingerprints, a ratchet that only shrinks, analyzing the merge base instead of filtering changed files, snapshots with `git archive` |
 | 7 | [Output formats](07-output-formats.md) | One report and many renderers, location fallbacks, repository-relative paths, SARIF fingerprints, JUnit semantics, GitHub workflow commands, snapshot testing, Strata checking itself |
 | 8 | [Xcode extractor](08-xcode-extractor.md) | Xcode 27's new project format, module names from build settings, synchronized folders, cross-project references in two passes, joining Xcode and packages one layer up, fixtures validated by Xcode itself |
+| 9 | [Seeing the graph](09-graph-exports.md) | Sugiyama layout with dummy nodes, encoding evidence vs verdict, a self-contained HTML report, Mermaid/DOT quirks, explain/metrics/diff, verifying output by rendering it |
 
 ## Reading order
 
@@ -45,4 +46,5 @@ Read them in order. Each step builds on the vocabulary of the one before it.
 | **SARIF** | Static Analysis Results Interchange Format: the standard JSON format for analysis results, read by GitHub code scanning. |
 | **Target** | An Xcode build unit (app, framework, extension, test bundle). A native target that builds Swift code is one module. |
 | **Synchronized folder** | Xcode 16+: a folder whose files all belong to a target, minus listed exceptions, instead of listing files one by one. |
+| **Hub** | A module in the top 10% for both fan-in and fan-out: used by many and using many, so changes flow through it. |
 | **Cycle** | A path of arrows that leads back to where it started. |

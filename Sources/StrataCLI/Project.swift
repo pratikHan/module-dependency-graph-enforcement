@@ -19,6 +19,7 @@ struct Failure: Error {}
 /// The graph of one directory and what the rules say about it.
 struct Analysis {
     var graph: ModuleGraph
+    var resolved: ResolvedConfig
     var result: CheckResult
     /// The manifest declaring each module, for reports.
     var manifests: [String: String]
@@ -35,6 +36,7 @@ struct Analysis {
         let diagnostics = extraction.diagnostics + resolveDiagnostics
         return Analysis(
             graph: extraction.graph,
+            resolved: resolved,
             result: RuleEngine.check(extraction.graph, against: resolved),
             manifests: extraction.manifests,
             warnings: diagnostics.filter { $0.severity == .warning },
@@ -85,6 +87,14 @@ struct Project {
             throw Failure()
         }
         return analysis
+    }
+
+    /// The module the user typed, or a printed error (with a suggestion) and a failure.
+    static func module(_ name: String, in graph: ModuleGraph) throws -> String {
+        if graph[name] != nil { return name }
+        let suggestion = Suggestion.closest(to: name, among: graph.moduleNames).map { " Did you mean '\($0)'?" } ?? ""
+        Output.error("No module named '\(name)'.\(suggestion)")
+        throw Failure()
     }
 
     /// The modules and edges `check` reports on: first-party modules and their dependencies.
