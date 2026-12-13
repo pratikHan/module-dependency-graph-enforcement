@@ -258,9 +258,13 @@ project:
 | Phase | Checks | Example |
 |-------|--------|---------|
 | **Parse** (`ConfigParser`) | YAML syntax, unknown keys, value types, missing `id`/`from`/`reason`, unknown groups and rule ids, duplicate ids, a rule that allows and denies the same group, `allow` entries the layers forbid (warning) | `Unknown group 'featurs'` |
-| **Resolve** (`ResolvedConfig`) | groups that match nothing, patterns that match nothing (typo or renamed module), modules in two layers (error), exceptions whose modules no longer exist (stale) | `Pattern 'Serach*' in group 'features' matches no module.` |
+| **Resolve** (`ResolvedConfig`) | groups that match nothing, patterns that match nothing (typo or renamed module), modules in two layers (error) | `Pattern 'Serach*' in group 'features' matches no module.` |
 
-The stale-exception warning keeps the exceptions list from rotting. When a legacy
+> **Changed in step 5:** stale exceptions were first detected here, by checking whether
+> an exception's modules still exist. Step 5 moved that check into the rule engine, which
+> can also see exceptions whose modules exist but which no longer exempt anything.
+
+The stale-exception check keeps the exceptions list from rotting. When a legacy
 module is deleted, its exemption is flagged for removal.
 
 `deny_modules` patterns that match nothing are **not** warned about: denying `UIKit` in
@@ -271,9 +275,8 @@ the domain layer is meant to prevent the import, so matching nothing is the goal
 ## 7. What's not here yet
 
 - **Evaluating rules**: step 5 turns `ResolvedConfig` + graph into violations.
-- **`exclude:`** is parsed but not yet passed to the extractors. The CLI does that in step 5.
-- **`strata init`** (FR-9, infer a starter config from naming conventions) comes with
-  the CLI in step 5.
+- **`exclude:`** is parsed but not yet passed to the extractors. *(Done in step 5.)*
+- **`strata init`** (FR-9, infer a starter config from naming conventions). *(Done in step 5.)*
 - **Percentile limits** (FR-15: "above the 95th percentile") come with metrics output in
   step 9. Limits take plain numbers for now.
 
@@ -290,7 +293,7 @@ the domain layer is meant to prevent the import, so matching nothing is the goal
   exceptions without reasons, every rule-shape mistake, value errors, duplicate keys and the
   layer conflict warning.
 - **ResolvedConfigTests:** membership semantics (OR selectors, `kinds` and `except`
-  filters, first-party only), dead patterns, layers, a module in two layers, stale exceptions.
+  filters, first-party only), dead patterns, layers, a module in two layers.
 - **FixtureConfigTests:** the real `spm-layered/strata.yml` against the real extracted
   graph: no diagnostics, and every first-party module except the test target lands in
   exactly one layer.

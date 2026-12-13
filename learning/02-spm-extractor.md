@@ -314,7 +314,8 @@ exclude one of them.
   product's name. True for most libraries (`Alamofire`), not all. Seeing inside would
   require resolving, i.e. fetching. We may read `Package.resolved` + `.build/checkouts`
   if present later.
-- **Multi-module products** produce an edge to every module. If you only `import` one of
+- **Multi-module products** produce an edge to every module. *(Handled in step 5: edges
+  remember their product, and the product counts as used when any of its modules is imported.)* If you only `import` one of
   them, the others will look "unused" to `no_unused_dependencies`. The rule engine (step 5)
   will need to treat a product as used when any of its modules is imported.
 - **Platform conditions** (`condition: .when(platforms: [.iOS])`) are ignored: the edge

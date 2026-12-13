@@ -2,23 +2,103 @@
 
 Architecture rules for modular iOS apps, enforced in CI.
 
-> 🚧 **Work in progress** — not ready for production use yet.
+> 🚧 **Early development.** Swift packages are supported today; Xcode projects are next.
 
-Strata reads your module graph from Swift packages and Xcode projects, along with the actual `import` statements in your source. It checks them against layering rules you declare, such as "Feature modules may only depend on Interfaces". Any violation fails the build.
+Strata reads your module graph from Swift packages, along with the actual `import` statements in your source. It checks them against layering rules you declare, such as "Feature modules may only depend on Interfaces". Any violation fails the build, with the file and line of the offending import.
 
-## Planned features
+## Quick start
 
-- Reads graphs from SPM packages and Xcode projects, and scans source for imports that aren't declared
-- Layering rules in a simple config file: groups, layer order, allow/deny, banned frameworks
-- Detects cycles and "god modules", and reports fan-in/fan-out, instability and rebuild-impact metrics
-- Baseline mode for legacy codebases, so CI fails only on new violations
-- Output in text, JSON, SARIF, JUnit and GitHub annotations
-- Graph exports to DOT, Mermaid and interactive HTML
-- CLI, SPM command plugin and Homebrew
+Build from source (Swift 6, macOS 13+):
 
-## Installation
+```sh
+git clone https://github.com/pratikHan/module-dependency-graph-enforcement
+cd module-dependency-graph-enforcement
+swift build -c release
+cp .build/release/strata /usr/local/bin/
+```
 
-Coming soon.
+Then, in your repository:
+
+```sh
+strata init      # writes a starter strata.yml, inferred from your module names
+strata check     # checks the rules; exits 1 if any are broken
+```
+
+Without a `strata.yml`, `strata check` still finds dependency cycles and undeclared or unused dependencies.
+
+## Example
+
+```yaml
+# strata.yml
+groups:
+  app: App
+  features: ["*Feature"]
+  interfaces: ["*Interface"]
+  data: [Networking, Persistence]
+  domain: Domain
+
+layers: [app, features, interfaces, data, domain]   # each layer may only depend on layers below it
+
+rules:
+  - id: features-isolated
+    from: features
+    deny: features
+    message: "Features must talk to each other through *Interface modules."
+  - id: pure-domain
+    from: domain
+    deny_modules: [UIKit, SwiftUI]
+  - no_unused_dependencies: warning
+
+exceptions:
+  - from: LegacyCheckoutFeature
+    to: ProfileFeature
+    rule: features-isolated
+    reason: "JIRA-1234, remove after the checkout rewrite"
+```
+
+```
+$ strata check
+✗ features-isolated · error · 1
+  Features must talk to each other through *Interface modules.
+
+  SearchFeature → ProfileFeature
+    'features' must not depend on 'features'.
+    Packages/Features/Sources/SearchFeature/SearchScreen.swift:3
+
+✗ no_implicit_dependencies · error · 1
+
+  CheckoutFeature → Networking
+    'CheckoutFeature' imports 'Networking' but doesn't declare it as a dependency.
+    Packages/Features/Sources/CheckoutFeature/Checkout.swift:2
+
+✗ 2 errors in 24 modules (61 dependencies).
+```
+
+### What it checks
+
+| Rule | Default | Catches |
+|------|---------|---------|
+| `layers` | error (when configured) | a module depending on a layer above it |
+| `allow` / `deny` rules | error | forbidden dependencies between groups |
+| `deny_modules` | error | banned modules in a group, like `UIKit` in the domain layer |
+| `no_cycles` | error | dependency cycles, including ones created by undeclared imports |
+| `no_implicit_dependencies` | error | imports that aren't declared in `Package.swift` |
+| `no_unused_dependencies` | warning | declared dependencies that are never imported |
+| `limits` | warning | modules above a fan-in, fan-out, depth or transitive-dependency limit |
+
+Exit codes: `0` no errors, `1` rules broken (`--strict` also counts warnings), `2` Strata couldn't run (invalid config, unreadable project or manifest).
+
+## Roadmap
+
+- [x] Swift package graphs, including multi-package repositories
+- [x] Import scanning (Swift and Objective-C), implicit and unused dependencies
+- [x] Layering rules, allow/deny, banned modules, cycles, size limits, documented exceptions
+- [x] `strata init` and `strata check` with text output
+- [ ] Baseline mode for legacy codebases, so CI fails only on new violations
+- [ ] JSON, SARIF, JUnit and GitHub annotation output
+- [ ] Xcode project support
+- [ ] Graph exports (DOT, Mermaid, interactive HTML), `explain`, `metrics`, `diff`
+- [ ] SPM command plugin, Homebrew
 
 ## How it's built
 

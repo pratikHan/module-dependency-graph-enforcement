@@ -1,6 +1,8 @@
 // swift-tools-version: 5.9
 // Builds fine, but only because SPM exposes transitive modules:
-//   - CheckoutFeature imports Networking and Persistence without declaring them (implicit).
+//   - CheckoutFeature imports Networking without declaring it (implicit).
+//   - CheckoutFeature also imports Persistence without declaring it, but that's fine:
+//     its declared dependency Reexports does `@_exported import Persistence`.
 //   - CheckoutFeature declares Analytics but never imports it (unused).
 //   - Edge cases for the import scanner live in CheckoutFeature/ImportEdgeCases.swift.
 import PackageDescription

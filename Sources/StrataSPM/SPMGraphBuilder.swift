@@ -51,9 +51,10 @@ enum SPMGraphBuilder {
                 }
 
                 for dependency in target.dependencies {
-                    for dependencyModule in resolver.modules(for: dependency) {
+                    let resolved = resolver.resolve(dependency)
+                    for dependencyModule in resolved.modules {
                         result.graph.add(dependencyModule)
-                        result.graph.addDeclaredDependency(from: target.name, to: dependencyModule.name)
+                        result.graph.addDeclaredDependency(from: target.name, to: dependencyModule.name, product: resolved.product)
                     }
                 }
             }
@@ -116,24 +117,29 @@ struct DependencyResolver {
     /// - Anything else (remote packages, local packages outside the scanned directory) →
     ///   one external module named after the product. Without resolving the package we
     ///   can't see its targets, and product names usually match module names.
-    func modules(for dependency: PackageManifest.TargetDependency) -> [Module] {
+    ///
+    /// For products of local packages, also returns the product as "Package/Product", so
+    /// the rules can treat a multi-module product as one dependency.
+    func resolve(_ dependency: PackageManifest.TargetDependency) -> (modules: [Module], product: String?) {
         switch dependency {
         case .target(let name):
-            return [Module(name: name)]
+            return ([Module(name: name)], nil)
 
         case .byName(let name):
             if package.manifest.targets.contains(where: { $0.name == name }) {
-                return [Module(name: name)]
+                return ([Module(name: name)], nil)
             }
             for dependency in package.manifest.dependencies {
-                if let product = localPackage(for: dependency)?.manifest.products.first(where: { $0.name == name }) {
-                    return product.targets.map { Module(name: $0) }
+                if let local = localPackage(for: dependency),
+                   let product = local.manifest.products.first(where: { $0.name == name })
+                {
+                    return (product.targets.map { Module(name: $0) }, "\(local.manifest.name)/\(product.name)")
                 }
             }
             // SwiftPM only allows by-name product references when the package is named
             // like the product, e.g. "Alamofire".
             let identity = package.manifest.dependencies.first { $0.identity == name.lowercased() }?.identity
-            return [externalModule(named: name, package: identity)]
+            return ([externalModule(named: name, package: identity)], nil)
 
         case .product(let name, let packageName):
             let packageName = packageName ?? name
@@ -141,9 +147,9 @@ struct DependencyResolver {
             if let dependency, let local = localPackage(for: dependency),
                let product = local.manifest.products.first(where: { $0.name == name })
             {
-                return product.targets.map { Module(name: $0) }
+                return (product.targets.map { Module(name: $0) }, "\(local.manifest.name)/\(product.name)")
             }
-            return [externalModule(named: name, package: packageName)]
+            return ([externalModule(named: name, package: packageName)], nil)
         }
     }
 

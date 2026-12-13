@@ -4,8 +4,9 @@ import StrataCore
 /// layer each module is in.
 ///
 /// Parsing can only check the config against itself. Resolving checks it against the
-/// project, and catches patterns that match nothing (usually a typo or a renamed module),
-/// modules in two layers, and exceptions that no longer apply (FR-8).
+/// project, and catches patterns that match nothing (usually a typo or a renamed module)
+/// and modules in two layers (FR-8). Exceptions that no longer apply are found by the
+/// rule engine, which knows whether each one still exempts a violation.
 public struct ResolvedConfig: Sendable {
     public let config: StrataConfig
     private let membersOfGroup: [String: [String]]
@@ -81,15 +82,6 @@ public struct ResolvedConfig: Sendable {
                         layerOfModule[module] = index
                     }
                 }
-            }
-        }
-
-        // Exceptions can name external modules too (`to: UIKit`), so check against all modules.
-        let allModules = graph.moduleNames
-        for exception in config.exceptions {
-            for (side, pattern) in [("from", exception.from), ("to", exception.to)]
-            where !allModules.contains(where: pattern.matches) {
-                warn("The exception \(exception.from) → \(exception.to) no longer applies: '\(side)' matches no module.", line: exception.line)
             }
         }
 

@@ -2,10 +2,11 @@ import ArgumentParser
 import StrataCore
 
 @main
-struct StrataCommand: ParsableCommand {
+struct StrataCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "strata",
         abstract: "Architecture rules for modular iOS apps, enforced in CI.",
-        version: Strata.version
+        version: Strata.version,
+        subcommands: [CheckCommand.self, InitCommand.self]
     )
 }

@@ -30,19 +30,24 @@ public struct Dependency: Hashable, Sendable, Codable {
     public private(set) var importLocations: [SourceLocation]
     /// Some import of `to` is `@_exported`, so modules that import `from` see `to` too.
     public var isReexported: Bool
+    /// Products whose declaration created this edge, as "Package/Product". A product with
+    /// several modules creates several edges that share the product.
+    public var products: Set<String>
 
     public init(
         from: String,
         to: String,
         isDeclared: Bool = false,
         importLocations: [SourceLocation] = [],
-        isReexported: Bool = false
+        isReexported: Bool = false,
+        products: Set<String> = []
     ) {
         self.from = from
         self.to = to
         self.isDeclared = isDeclared
         self.importLocations = Array(Set(importLocations)).sorted()
         self.isReexported = isReexported
+        self.products = products
     }
 
     public var isImported: Bool { !importLocations.isEmpty }
@@ -59,7 +64,8 @@ public struct Dependency: Hashable, Sendable, Codable {
             to: to,
             isDeclared: isDeclared || other.isDeclared,
             importLocations: importLocations + other.importLocations,
-            isReexported: isReexported || other.isReexported
+            isReexported: isReexported || other.isReexported,
+            products: products.union(other.products)
         )
     }
 }

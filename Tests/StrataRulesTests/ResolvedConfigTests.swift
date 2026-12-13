@@ -83,13 +83,4 @@ import Testing
         """)
         #expect(messages == ["4: error: Module 'SearchFeature' is in layers 'features' and 'search'. A module can only be in one layer."])
     }
-
-    @Test func staleExceptionsAreWarnings() throws {
-        let (_, messages) = try resolve("""
-        exceptions:
-          - { from: SearchFeature, to: UIKit, reason: Matches external and system modules too. }
-          - { from: OldFeature, to: Networking, reason: Module was deleted. }
-        """)
-        #expect(messages == ["3: warning: The exception OldFeature → Networking no longer applies: 'from' matches no module."])
-    }
 }

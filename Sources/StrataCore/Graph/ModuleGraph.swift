@@ -81,9 +81,10 @@ public struct ModuleGraph: Sendable, Equatable {
         incoming[dependency.to, default: []].insert(dependency.from)
     }
 
-    /// Records that the manifest of `from` declares a dependency on `to`.
-    public mutating func addDeclaredDependency(from: String, to: String) {
-        add(Dependency(from: from, to: to, isDeclared: true))
+    /// Records that the manifest of `from` declares a dependency on `to`, optionally
+    /// through a product ("Package/Product").
+    public mutating func addDeclaredDependency(from: String, to: String, product: String? = nil) {
+        add(Dependency(from: from, to: to, isDeclared: true, products: product.map { [$0] } ?? []))
     }
 
     /// Records an `import to` statement in a source file of `from`.

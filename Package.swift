@@ -56,6 +56,7 @@ let package = Package(
         .testTarget(name: "StrataSPMTests", dependencies: ["StrataSPM", "StrataTestSupport"]),
         .testTarget(name: "StrataXcodeTests", dependencies: ["StrataXcode", "StrataTestSupport"]),
         .testTarget(name: "StrataImportsTests", dependencies: ["StrataImports", "StrataSPM", "StrataTestSupport"]),
+        .testTarget(name: "StrataCLITests", dependencies: ["StrataCLI", "StrataTestSupport"]),
         .testTarget(name: "StrataRulesTests", dependencies: ["StrataRules", "StrataSPM", "StrataImports", "StrataTestSupport"]),
         .testTarget(name: "StrataReportersTests", dependencies: ["StrataReporters", "StrataTestSupport"]),
     ]

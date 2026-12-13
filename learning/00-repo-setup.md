@@ -93,7 +93,7 @@ one isolates a situation Strata must handle.
 | Fixture | Situation | Builds? |
 |---------|-----------|---------|
 | `spm-layered` | A clean architecture: App → Features → Interfaces → Domain. Strata should find nothing. | ✅ |
-| `spm-implicit-imports` | A feature imports `Networking` and `Persistence` without declaring them; declares `Analytics` but never imports it. Also tricky import syntax. | ✅ |
+| `spm-implicit-imports` | A feature imports `Networking` and `Persistence` without declaring them; declares `Analytics` but never imports it. Also tricky import syntax. (`Persistence` turns out to be fine: see [step 5](05-rule-engine-and-cli.md).) | ✅ |
 | `spm-import-cycle` | Two cycles that exist only through imports. | ❌ on purpose |
 | `spm-multi-package` | Several local packages linked by path, plus a remote one. Added in [step 2](02-spm-extractor.md). | not built |
 
