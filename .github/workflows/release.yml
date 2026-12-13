@@ -1,0 +1,66 @@
+name: Release
+
+# Runs when a version tag is pushed, e.g. `git tag v0.1.0 && git push origin v0.1.0`.
+# Sources/StrataCore/Strata.swift must already say that version.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write   # to create the GitHub Release
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test
+        run: swift test
+
+      - name: Build release artifacts
+        run: scripts/release.sh "${GITHUB_REF_NAME#v}" release-artifacts
+
+      - name: Smoke-test the release binary
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          bin="release-artifacts/strata-$version-macos/bin/strata"
+          [ "$("$bin" --version)" = "$version" ]
+          "$bin" check Tests/Fixtures/spm-layered
+
+      - name: Homebrew formula
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          sha256="$(awk '/macos.tar.gz/ { print $1 }' release-artifacts/checksums.txt)"
+          scripts/homebrew-formula.sh "$version" "$sha256" > release-artifacts/strata.rb
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          bundle_sha="$(awk '/artifactbundle.zip/ { print $1 }' release-artifacts/checksums.txt)"
+          cat > notes.md <<NOTES
+          ## Install
+
+          Homebrew (formula attached as \`strata.rb\`), or download \`strata-$version-macos.tar.gz\`.
+
+          As a SwiftPM binary target:
+
+          \`\`\`swift
+          .binaryTarget(
+              name: "strata",
+              url: "https://github.com/${{ github.repository }}/releases/download/$GITHUB_REF_NAME/strata-$version.artifactbundle.zip",
+              checksum: "$bundle_sha"
+          )
+          \`\`\`
+          NOTES
+          gh release create "$GITHUB_REF_NAME" \
+            --title "Strata $version" \
+            --notes-file notes.md \
+            --generate-notes \
+            --verify-tag \
+            release-artifacts/strata-$version-macos.tar.gz \
+            release-artifacts/strata-$version.artifactbundle.zip \
+            release-artifacts/checksums.txt \
+            release-artifacts/strata.rb

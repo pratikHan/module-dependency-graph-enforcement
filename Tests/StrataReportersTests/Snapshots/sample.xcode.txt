@@ -1,0 +1,6 @@
+strata.yml:4: warning: Pattern 'Serach*' in group 'features' matches no module.
+strata.yml:25: warning: The exception OldFeature → Domain no longer matches anything. Remove it.
+Sources/Search Feature/Search.swift:3: error: features-isolated: SearchFeature → ProfileFeature: 'features' must not depend on 'features'. Talk through "interfaces" & <protocols>.
+Sources/Core/Core.swift:1: error: no_cycles: Core → Utilities → Core: Dependency cycle: Core → Utilities → Core.
+Packages/Checkout/Package.swift: warning: no_unused_dependencies: CheckoutFeature → Analytics: 'CheckoutFeature' declares a dependency on 'Analytics' but never imports it.
+✗ 2 new errors, 1 new warning in 12 modules (30 dependencies).

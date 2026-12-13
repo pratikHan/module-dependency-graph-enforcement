@@ -11,7 +11,7 @@ import FoundationXML
 @Suite struct FormatSnapshotTests {
     @Test(arguments: ReportFormat.allCases)
     func format(_ format: ReportFormat) {
-        let fileExtension = ["text": "txt", "json": "json", "sarif": "sarif", "junit": "xml", "github": "txt"][format.rawValue]!
+        let fileExtension = ["text": "txt", "json": "json", "sarif": "sarif", "junit": "xml", "github": "txt", "xcode": "txt"][format.rawValue]!
         assertSnapshot(format.reporter().render(sampleReport), named: "sample.\(format.rawValue).\(fileExtension)")
     }
 
@@ -88,5 +88,15 @@ import FoundationXML
         #expect(lines.filter { $0.hasPrefix("::error ") }.count == 2)
         #expect(lines.filter { $0.hasPrefix("::warning ") }.count == 3, "a violation, a diagnostic and an unused exception")
         #expect(lines.last == "✗ 2 new errors, 1 new warning in 12 modules (30 dependencies).")
+    }
+}
+
+@Suite struct XcodeFormatTests {
+    @Test func absolutePathsWhenTheRootIsKnown() {
+        var report = sampleReport
+        report.rootDirectory = "/Users/me/ShopApp"
+        let lines = XcodeReporter().render(report).split(separator: "\n")
+        #expect(lines.contains("/Users/me/ShopApp/Sources/Core/Core.swift:1: error: no_cycles: Core → Utilities → Core: Dependency cycle: Core → Utilities → Core."))
+        #expect(lines.contains { $0.hasPrefix("/Users/me/ShopApp/Packages/Checkout/Package.swift: warning: ") })
     }
 }

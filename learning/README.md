@@ -19,6 +19,7 @@ automatically. In an editor, use a Markdown preview with Mermaid support.
 | 7 | [Output formats](07-output-formats.md) | One report and many renderers, location fallbacks, repository-relative paths, SARIF fingerprints, JUnit semantics, GitHub workflow commands, snapshot testing, Strata checking itself |
 | 8 | [Xcode extractor](08-xcode-extractor.md) | Xcode 27's new project format, module names from build settings, synchronized folders, cross-project references in two passes, joining Xcode and packages one layer up, fixtures validated by Xcode itself |
 | 9 | [Seeing the graph](09-graph-exports.md) | Sugiyama layout with dummy nodes, encoding evidence vs verdict, a self-contained HTML report, Mermaid/DOT quirks, explain/metrics/diff, verifying output by rendering it |
+| 10 | [Distribution](10-distribution.md) | Command plugins and their sandbox, issues in Xcode, universal binaries, artifact bundles, Homebrew, a release workflow tested before its first run |
 
 ## Reading order
 
@@ -47,4 +48,5 @@ Read them in order. Each step builds on the vocabulary of the one before it.
 | **Target** | An Xcode build unit (app, framework, extension, test bundle). A native target that builds Swift code is one module. |
 | **Synchronized folder** | Xcode 16+: a folder whose files all belong to a target, minus listed exceptions, instead of listing files one by one. |
 | **Hub** | A module in the top 10% for both fan-in and fan-out: used by many and using many, so changes flow through it. |
+| **Artifact bundle** | SwiftPM's package format for prebuilt executables: an `info.json` plus a binary per platform, usable as a `binaryTarget`. |
 | **Cycle** | A path of arrows that leads back to where it started. |

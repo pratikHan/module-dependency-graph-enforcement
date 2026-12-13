@@ -14,6 +14,8 @@ let package = Package(
         .library(name: "StrataXcode", targets: ["StrataXcode"]),
         .library(name: "StrataRules", targets: ["StrataRules"]),
         .library(name: "StrataReporters", targets: ["StrataReporters"]),
+        // `swift package strata check`, and Strata in Xcode's project context menu.
+        .plugin(name: "StrataPlugin", targets: ["StrataPlugin"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
@@ -59,6 +61,16 @@ let package = Package(
                 "StrataReporters",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ]
+        ),
+
+        .plugin(
+            name: "StrataPlugin",
+            // No write permission on purpose: declaring it makes SwiftPM require
+            // --allow-writing-to-package-directory on every run, even a read-only `check`.
+            capability: .command(
+                intent: .custom(verb: "strata", description: "Check the package's module dependencies against strata.yml.")
+            ),
+            dependencies: ["StrataCLI"]
         ),
 
         // Shared helpers for tests (fixture lookup). Not exported as a product.

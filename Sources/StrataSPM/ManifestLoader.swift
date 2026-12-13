@@ -35,10 +35,13 @@ public struct SwiftPMManifestLoader: ManifestLoading {
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("strata-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: scratch) }
 
-        let output = try await ProcessRunner.run(
-            swiftExecutable,
-            ["package", "--package-path", packageDirectory.path, "--scratch-path", scratch.path, "dump-package"]
-        )
+        var arguments = ["package", "--package-path", packageDirectory.path, "--scratch-path", scratch.path]
+        // Inside the SwiftPM plugin, SwiftPM's manifest sandbox can't start: sandboxes don't
+        // nest. The plugin's own sandbox still contains the whole process.
+        if ProcessInfo.processInfo.environment["STRATA_IN_PLUGIN"] != nil {
+            arguments.append("--disable-sandbox")
+        }
+        let output = try await ProcessRunner.run(swiftExecutable, arguments + ["dump-package"])
         guard output.status == 0 else {
             // SwiftPM prints the full compiler command line next to manifest errors; drop it.
             let message = String(decoding: output.stderr, as: UTF8.self)

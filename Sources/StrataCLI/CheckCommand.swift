@@ -33,7 +33,7 @@ struct CheckCommand: AsyncParsableCommand {
     @Option(help: "Only report violations that are new since the merge base with this git ref, e.g. main.")
     var since: String?
 
-    @Option(help: "Output format: text, json, sarif, junit or github.")
+    @Option(help: "Output format: text, json, sarif, junit, github or xcode.")
     var format: ReportFormat = .text
 
     @Option(
@@ -102,7 +102,8 @@ struct CheckCommand: AsyncParsableCommand {
                 comparisons: comparisons,
                 rules: config.activeRules,
                 manifests: analysis.manifests,
-                repositoryPathPrefix: await repositoryPathPrefix(of: project.root)
+                repositoryPathPrefix: await repositoryPathPrefix(of: project.root),
+                rootDirectory: project.root.path
             )
             for destination in reports {
                 try write(destination.format.reporter().render(report), to: destination.path)

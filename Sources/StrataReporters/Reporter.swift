@@ -15,6 +15,9 @@ public enum ReportFormat: String, CaseIterable, Sendable {
     case junit
     /// GitHub Actions workflow commands: annotations on the pull request.
     case github
+    /// `path:line: error: message` lines, which Xcode shows as issues (Run Script build
+    /// phases, the Xcode plugin) and most editors and terminals make clickable.
+    case xcode
 
     /// The reporter for this format. Color only applies to text.
     public func reporter(useColor: Bool = false) -> any Reporter {
@@ -24,6 +27,7 @@ public enum ReportFormat: String, CaseIterable, Sendable {
         case .sarif: SARIFReporter()
         case .junit: JUnitReporter()
         case .github: GitHubReporter()
+        case .xcode: XcodeReporter()
         }
     }
 }

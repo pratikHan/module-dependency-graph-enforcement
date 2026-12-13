@@ -6,9 +6,22 @@ Architecture rules for modular iOS apps, enforced in CI.
 
 Strata reads your module graph from Swift packages and Xcode projects (including Xcode 27's new project format, multi-project workspaces and Tuist-generated projects), along with the actual `import` statements in your source. It checks them against layering rules you declare, such as "Feature modules may only depend on Interfaces". Any violation fails the build, with the file and line of the offending import.
 
-## Quick start
+## Install
 
-Build from source (Swift 6.1+, macOS 14+):
+Strata needs macOS 14 or later.
+
+**Prebuilt binary** (from the first release on). Each [release](https://github.com/pratikHan/module-dependency-graph-enforcement/releases) has a universal (Apple silicon + Intel) binary:
+
+```sh
+curl -sL https://github.com/pratikHan/module-dependency-graph-enforcement/releases/download/v0.1.0/strata-0.1.0-macos.tar.gz | tar xz
+sudo cp strata-0.1.0-macos/bin/strata /usr/local/bin/
+```
+
+**Homebrew.** Each release includes a formula (`strata.rb`); a tap will follow the first release.
+
+**Mint.** `mint install pratikHan/module-dependency-graph-enforcement`
+
+**From source** (Swift 6.1+):
 
 ```sh
 git clone https://github.com/pratikHan/module-dependency-graph-enforcement
@@ -16,6 +29,8 @@ cd module-dependency-graph-enforcement
 swift build -c release
 cp .build/release/strata /usr/local/bin/
 ```
+
+## Quick start
 
 Then, in your repository:
 
@@ -58,6 +73,30 @@ strata diff main...HEAD --format markdown   # what this branch changes in the gr
 The HTML report is a single file with no network access: layers colored, violations and cycles highlighted, search, and a click-for-details panel.
 
 ![The HTML report](learning/images/graph-report.png)
+
+## In Swift packages and Xcode
+
+**SwiftPM plugin.** Add the package as a dependency, then:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/pratikHan/module-dependency-graph-enforcement", from: "0.1.0"),
+],
+```
+
+```sh
+swift package strata                 # check; violations appear as SwiftPM diagnostics
+swift package strata explain A B     # any command works
+swift package --disable-sandbox strata baseline   # commands that write files need the sandbox off
+```
+
+**Xcode.** The same plugin appears in the project's context menu (*Strata*), and reports violations in the Issue navigator. To check on every build instead, add a Run Script build phase:
+
+```sh
+strata check "$SRCROOT" --format xcode
+```
+
+`--format xcode` prints `path:line: error: …` lines, which Xcode turns into issues linked to the offending `import`.
 
 ## In CI
 
@@ -164,7 +203,8 @@ Exit codes: `0` no (new) errors, `1` rules broken (`--strict` also counts warnin
 - [x] JSON, SARIF, JUnit and GitHub annotation output
 - [x] Xcode projects: `.pbxproj` and Xcode 27's `.xcproj`, local packages, cross-project workspaces
 - [x] Graph exports (DOT, Mermaid, interactive HTML), `explain`, `metrics`, `diff`
-- [ ] SPM command plugin, Homebrew
+- [x] SwiftPM and Xcode command plugin, `--format xcode`, release binaries and artifact bundle, Homebrew formula
+- [ ] First release (v0.1.0)
 
 ## How it's built
 

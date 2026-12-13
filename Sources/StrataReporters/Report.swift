@@ -23,6 +23,8 @@ public struct Report: Sendable {
     /// Where the checked directory sits inside its git repository, e.g. "ios/" or "".
     /// GitHub needs paths relative to the repository, so SARIF and annotations prepend it.
     public var repositoryPathPrefix: String
+    /// The checked directory's absolute path. Xcode needs absolute paths to link issues to files.
+    public var rootDirectory: String?
 
     public init(
         result: CheckResult,
@@ -33,7 +35,8 @@ public struct Report: Sendable {
         comparisons: [Comparison] = [],
         rules: [RuleDescriptor] = [],
         manifests: [String: String] = [:],
-        repositoryPathPrefix: String = ""
+        repositoryPathPrefix: String = "",
+        rootDirectory: String? = nil
     ) {
         self.result = result
         self.diagnostics = diagnostics
@@ -44,6 +47,7 @@ public struct Report: Sendable {
         self.rules = rules
         self.manifests = manifests
         self.repositoryPathPrefix = repositoryPathPrefix
+        self.rootDirectory = rootDirectory
     }
 
     /// Where to point for a violation: its import lines, or else the manifest of the module
