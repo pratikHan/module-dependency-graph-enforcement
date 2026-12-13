@@ -57,6 +57,7 @@ import Testing
 }
 
 @Suite struct ProjectFixtureTests {
+    #if os(macOS)  // Xcode projects are only read on macOS
     func describe(_ dependency: Dependency) -> String {
         var flags: [String] = []
         if dependency.isImplicit { flags.append("implicit") }
@@ -84,6 +85,12 @@ import Testing
         let result = try await ProjectExtractor().extract(root: Fixtures.url("xcode-multi-project"))
         #expect(result.diagnostics == [])
     }
+    #else
+    @Test func xcodeProjectsAreSkippedWithOneExplanationOffMacOS() async throws {
+        let result = try await ProjectExtractor().extract(root: Fixtures.url("xcode-multi-project"))
+        #expect(result.diagnostics.map(\.message) == ["Xcode projects can only be read on macOS; skipping 3."])
+    }
+    #endif
 
     @Test func emptyDirectoryWarnsOnce() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("strata-empty-\(UUID().uuidString)")

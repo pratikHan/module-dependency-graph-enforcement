@@ -24,7 +24,9 @@ public struct ProjectExtractor: Sendable {
         let projects = XcodeExtractor(excludedPaths: excludedPaths).extract(root: root)
 
         var result = Self.merge(packages, projects)
-        if !result.graph.modules.contains(where: \.isFirstParty) && !result.diagnostics.contains(where: { $0.severity == .error }) {
+        // Only when nothing else has been said: an unreadable project, or Xcode projects
+        // skipped on Linux, already explain an empty graph.
+        if !result.graph.modules.contains(where: \.isFirstParty) && result.diagnostics.isEmpty {
             result.diagnostics.append(Diagnostic(.warning, "No Swift package or Xcode project found under \(root.path)."))
         }
         ImportScanner().addImports(to: &result, root: root)
