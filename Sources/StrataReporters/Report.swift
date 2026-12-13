@@ -12,12 +12,45 @@ public struct Report: Sendable {
     public var moduleCount: Int
     /// Dependencies of first-party modules checked.
     public var dependencyCount: Int
+    /// Comparisons that hid already-known violations: a baseline file, `--since`, or both.
+    /// When present, `result.violations` holds only the new violations.
+    public var comparisons: [Comparison]
 
-    public init(result: CheckResult, diagnostics: [Diagnostic] = [], configFile: String?, moduleCount: Int, dependencyCount: Int) {
+    public init(
+        result: CheckResult,
+        diagnostics: [Diagnostic] = [],
+        configFile: String?,
+        moduleCount: Int,
+        dependencyCount: Int,
+        comparisons: [Comparison] = []
+    ) {
         self.result = result
         self.diagnostics = diagnostics
         self.configFile = configFile
         self.moduleCount = moduleCount
         self.dependencyCount = dependencyCount
+        self.comparisons = comparisons
+    }
+
+    /// What one comparison hid.
+    public struct Comparison: Sendable {
+        public enum Source: Sendable {
+            /// A baseline file, relative to the root.
+            case baseline(file: String)
+            /// `--since`: the ref as given, and the commit it was compared with.
+            case since(ref: String, commit: String)
+        }
+
+        public var source: Source
+        /// Violations hidden because they were already known.
+        public var hiddenCount: Int
+        /// Baseline entries that no longer occur (baselines only).
+        public var fixed: [Baseline.Entry]
+
+        public init(source: Source, hiddenCount: Int, fixed: [Baseline.Entry] = []) {
+            self.source = source
+            self.hiddenCount = hiddenCount
+            self.fixed = fixed
+        }
     }
 }

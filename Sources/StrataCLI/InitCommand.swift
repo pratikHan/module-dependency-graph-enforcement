@@ -21,8 +21,8 @@ struct InitCommand: AsyncParsableCommand {
     func run() async throws {
         do {
             let project = try Project(path: path)
-            let extraction = try await project.extract()
-            let text = StarterConfig.generate(for: extraction.graph)
+            let analysis = try await project.analyze(config: StrataConfig(), configFile: nil)
+            let text = StarterConfig.generate(for: analysis.graph)
 
             if printToStandardOutput {
                 print(text, terminator: "")

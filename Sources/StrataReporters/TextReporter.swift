@@ -54,8 +54,37 @@ public struct TextReporter: Sendable {
             sections.append(lines.joined(separator: "\n"))
         }
 
+        for comparison in report.comparisons {
+            sections.append(render(comparison))
+        }
+
         sections.append(summary(report))
         return sections.joined(separator: "\n\n") + "\n"
+    }
+
+    func render(_ comparison: Report.Comparison) -> String {
+        let hidden = comparison.hiddenCount
+        let violations = "\(hidden) violation\(hidden == 1 ? "" : "s")"
+        switch comparison.source {
+        case .baseline(let file):
+            var lines: [String] = []
+            if hidden > 0 {
+                lines.append(style("\(violations) already recorded in \(file) \(hidden == 1 ? "is" : "are") hidden.", .dim))
+            }
+            if !comparison.fixed.isEmpty {
+                let count = comparison.fixed.count
+                lines.append(style(
+                    "\(count) violation\(count == 1 ? "" : "s") recorded in \(file) \(count == 1 ? "is" : "are") fixed. Run `strata baseline` to remove \(count == 1 ? "it" : "them"):",
+                    .green
+                ))
+                for entry in comparison.fixed {
+                    lines.append("  \(entry.rule): " + [entry.from, entry.to].compactMap { $0 }.joined(separator: " → "))
+                }
+            }
+            return lines.isEmpty ? style("No violations recorded in \(file) remain.", .dim) : lines.joined(separator: "\n")
+        case .since(let ref, let commit):
+            return style("Compared with \(ref) (\(commit)): \(violations) that already existed there \(hidden == 1 ? "is" : "are") hidden.", .dim)
+        }
     }
 
     // MARK: - Parts
@@ -95,12 +124,13 @@ public struct TextReporter: Sendable {
     func summary(_ report: Report) -> String {
         let (errors, warnings) = (report.result.errorCount, report.result.warningCount)
         let scope = "in \(report.moduleCount) module\(report.moduleCount == 1 ? "" : "s") (\(report.dependencyCount) dependenc\(report.dependencyCount == 1 ? "y" : "ies"))"
+        let new = report.comparisons.isEmpty ? "" : "new "
         if errors == 0 && warnings == 0 {
-            return style("✓ No violations", .green, .bold) + " " + scope + "."
+            return style("✓ No \(new)violations", .green, .bold) + " " + scope + "."
         }
         var counts: [String] = []
-        if errors > 0 { counts.append(style("\(errors) error\(errors == 1 ? "" : "s")", .red, .bold)) }
-        if warnings > 0 { counts.append(style("\(warnings) warning\(warnings == 1 ? "" : "s")", .yellow, .bold)) }
+        if errors > 0 { counts.append(style("\(errors) \(new)error\(errors == 1 ? "" : "s")", .red, .bold)) }
+        if warnings > 0 { counts.append(style("\(warnings) \(new)warning\(warnings == 1 ? "" : "s")", .yellow, .bold)) }
         let marker = errors > 0 ? style("✗", .red, .bold) : style("!", .yellow, .bold)
         return "\(marker) " + counts.joined(separator: ", ") + " " + scope + "."
     }

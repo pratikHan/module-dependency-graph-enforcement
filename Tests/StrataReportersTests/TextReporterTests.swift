@@ -84,6 +84,37 @@ import Testing
         #expect(output.hasSuffix("! 1 warning in 2 modules (2 dependencies).\n"))
     }
 
+    @Test func comparisons() {
+        let entry = Baseline.Entry(key: "no_unused_dependencies A -> Analytics", rule: "no_unused_dependencies", from: "A", to: "Analytics", reason: "r")
+        let report = Report(
+            result: CheckResult(violations: [Violation(ruleID: "no_implicit_dependencies", severity: .error, from: "B", to: "C", reason: "Because.")]),
+            configFile: "strata.yml", moduleCount: 7, dependencyCount: 13,
+            comparisons: [
+                Report.Comparison(source: .baseline(file: "strata-baseline.json"), hiddenCount: 3, fixed: [entry]),
+                Report.Comparison(source: .since(ref: "main", commit: "304fc38"), hiddenCount: 1),
+            ]
+        )
+        #expect(plain.render(report).hasSuffix("""
+        3 violations already recorded in strata-baseline.json are hidden.
+        1 violation recorded in strata-baseline.json is fixed. Run `strata baseline` to remove it:
+          no_unused_dependencies: A → Analytics
+
+        Compared with main (304fc38): 1 violation that already existed there is hidden.
+
+        ✗ 1 new error in 7 modules (13 dependencies).
+
+        """))
+
+        let clean = Report(result: CheckResult(violations: []), configFile: "strata.yml", moduleCount: 1, dependencyCount: 0,
+                           comparisons: [Report.Comparison(source: .baseline(file: "strata-baseline.json"), hiddenCount: 0)])
+        #expect(plain.render(clean) == """
+        No violations recorded in strata-baseline.json remain.
+
+        ✓ No new violations in 1 module (0 dependencies).
+
+        """)
+    }
+
     @Test func colorOnlyWhenAsked() {
         let report = Report(
             result: CheckResult(violations: [Violation(ruleID: "r", severity: .error, from: "A", to: "B", reason: "Because.")]),

@@ -200,7 +200,8 @@ public enum RuleEngine {
                 guard let limit, value > limit else { return nil }
                 return Violation(
                     ruleID: limits.id, severity: limits.severity, from: module,
-                    reason: "'\(module)' has a \(name) of \(value), above the limit of \(limit) (\(key))."
+                    reason: "'\(module)' has a \(name) of \(value), above the limit of \(limit) (\(key)).",
+                    metric: key
                 )
             }
         }

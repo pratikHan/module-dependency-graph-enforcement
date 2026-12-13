@@ -26,6 +26,23 @@ strata check     # checks the rules; exits 1 if any are broken
 
 Without a `strata.yml`, `strata check` still finds dependency cycles and undeclared or unused dependencies.
 
+### Adopting it in an existing codebase
+
+Most real projects already break a few rules. Record them, and fail only on new ones:
+
+```sh
+strata baseline              # writes strata-baseline.json: commit it
+strata check                 # passes until someone adds a NEW violation
+```
+
+The baseline only shrinks: fixed violations are reported, `strata baseline` removes them, and new ones are never added unless you pass `--include-new`.
+
+For pull requests, compare with the branch you merge into:
+
+```sh
+strata check --since origin/main   # only violations this branch introduces
+```
+
 ## Example
 
 ```yaml
@@ -86,7 +103,7 @@ $ strata check
 | `no_unused_dependencies` | warning | declared dependencies that are never imported |
 | `limits` | warning | modules above a fan-in, fan-out, depth or transitive-dependency limit |
 
-Exit codes: `0` no errors, `1` rules broken (`--strict` also counts warnings), `2` Strata couldn't run (invalid config, unreadable project or manifest).
+Exit codes: `0` no (new) errors, `1` rules broken (`--strict` also counts warnings), `2` Strata couldn't run (invalid config, unreadable project or manifest, bad git ref).
 
 ## Roadmap
 
@@ -94,7 +111,7 @@ Exit codes: `0` no errors, `1` rules broken (`--strict` also counts warnings), `
 - [x] Import scanning (Swift and Objective-C), implicit and unused dependencies
 - [x] Layering rules, allow/deny, banned modules, cycles, size limits, documented exceptions
 - [x] `strata init` and `strata check` with text output
-- [ ] Baseline mode for legacy codebases, so CI fails only on new violations
+- [x] Baseline mode for legacy codebases, and `--since <ref>` for pull requests
 - [ ] JSON, SARIF, JUnit and GitHub annotation output
 - [ ] Xcode project support
 - [ ] Graph exports (DOT, Mermaid, interactive HTML), `explain`, `metrics`, `diff`

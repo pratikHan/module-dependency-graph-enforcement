@@ -14,7 +14,35 @@ enum Exit {
     static let failure: Int32 = 2
 }
 
-/// Reading a repository: the steps `check` and `init` share.
+/// Strata couldn't run. The reason has already been printed.
+struct Failure: Error {}
+
+/// The graph of one directory and what the rules say about it.
+struct Analysis {
+    var graph: ModuleGraph
+    var result: CheckResult
+    /// Warnings from extraction and config resolution.
+    var warnings: [Diagnostic]
+    /// Problems that make the result unreliable, such as a manifest that didn't load.
+    var errors: [Diagnostic]
+
+    /// Extracts the graph of `root` (steps 2–3), resolves `config` against it (step 4) and
+    /// checks the rules (step 5). Used for the project, and for an older copy of it with `--since`.
+    static func run(root: URL, config: StrataConfig, configFile: String?) async throws -> Analysis {
+        var extraction = try await SPMExtractor(excludedPaths: config.exclude).extract(root: root)
+        ImportScanner().addImports(to: &extraction, root: root)
+        let (resolved, resolveDiagnostics) = ResolvedConfig.resolve(config, against: extraction.graph, file: configFile ?? "strata.yml")
+        let diagnostics = extraction.diagnostics + resolveDiagnostics
+        return Analysis(
+            graph: extraction.graph,
+            result: RuleEngine.check(extraction.graph, against: resolved),
+            warnings: diagnostics.filter { $0.severity == .warning },
+            errors: diagnostics.filter { $0.severity == .error }
+        )
+    }
+}
+
+/// The repository a command works on.
 struct Project {
     let root: URL
 
@@ -28,7 +56,7 @@ struct Project {
         self.root = root
     }
 
-    /// The config, the file it came from (relative to the root; nil for defaults), and any warnings.
+    /// The config, the file it came from (nil for defaults), and any warnings.
     /// Errors are printed and stop the run.
     func loadConfig(path: String?) throws -> (config: StrataConfig, file: String?, warnings: [Diagnostic]) {
         let url: URL
@@ -47,17 +75,20 @@ struct Project {
         return (config, url.lastPathComponent, diagnostics)
     }
 
-    /// The module graph: manifests (step 2) plus imports (step 3). Errors are printed and stop the run.
-    func extract(excluding excluded: [String] = []) async throws -> ExtractionResult {
-        var result = try await SPMExtractor(excludedPaths: excluded).extract(root: root)
-        ImportScanner().addImports(to: &result, root: root)
-        if result.diagnostics.contains(where: { $0.severity == .error }) {
-            Output.printDiagnostics(result.diagnostics)
+    /// Analyzes the project. Errors are printed and stop the run: with modules missing
+    /// from the graph, a clean result would be a lie.
+    func analyze(config: StrataConfig, configFile: String?) async throws -> Analysis {
+        let analysis = try await Analysis.run(root: root, config: config, configFile: configFile)
+        if !analysis.errors.isEmpty {
+            Output.printDiagnostics(analysis.errors)
             throw Failure()
         }
-        return result
+        return analysis
+    }
+
+    /// The modules and edges `check` reports on: first-party modules and their dependencies.
+    static func scope(of graph: ModuleGraph) -> (modules: Int, dependencies: Int) {
+        let firstParty = graph.modules.filter(\.isFirstParty).map(\.name)
+        return (firstParty.count, firstParty.reduce(0) { $0 + graph.dependencies(of: $1).count })
     }
 }
-
-/// Strata couldn't run. The reason has already been printed.
-struct Failure: Error {}

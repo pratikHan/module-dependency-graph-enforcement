@@ -16,6 +16,8 @@ public struct Violation: Hashable, Sendable, Codable {
     public var locations: [SourceLocation]
     /// For cycles: the full loop, e.g. ["A", "B", "A"].
     public var cycle: [String]?
+    /// For limits: which limit was exceeded, e.g. "max_fan_out".
+    public var metric: String?
 
     public init(
         ruleID: String,
@@ -25,7 +27,8 @@ public struct Violation: Hashable, Sendable, Codable {
         reason: String,
         hint: String? = nil,
         locations: [SourceLocation] = [],
-        cycle: [String]? = nil
+        cycle: [String]? = nil,
+        metric: String? = nil
     ) {
         self.ruleID = ruleID
         self.severity = severity
@@ -35,6 +38,21 @@ public struct Violation: Hashable, Sendable, Codable {
         self.hint = hint
         self.locations = locations
         self.cycle = cycle
+        self.metric = metric
+    }
+
+    /// A stable identity for comparing runs (baselines, `--since`).
+    ///
+    /// Built only from things that don't change when unrelated code moves: the rule, the
+    /// modules involved and, for limits, the metric. Line numbers, file paths and the
+    /// measured value are left out, so editing a file above an import, moving a file, or a
+    /// module growing from 12 to 13 dependencies doesn't make an old violation look new.
+    public var key: String {
+        if let cycle {
+            // The same cycle can be reported from a different starting module, so use the set.
+            return "\(ruleID) " + Set(cycle).sorted().joined(separator: ",")
+        }
+        return "\(ruleID) \(from) -> \(to ?? "")" + (metric.map { " \($0)" } ?? "")
     }
 
     /// The dependencies this violation is about: one edge, or every edge of a cycle.

@@ -7,6 +7,6 @@ struct StrataCommand: AsyncParsableCommand {
         commandName: "strata",
         abstract: "Architecture rules for modular iOS apps, enforced in CI.",
         version: Strata.version,
-        subcommands: [CheckCommand.self, InitCommand.self]
+        subcommands: [CheckCommand.self, BaselineCommand.self, InitCommand.self]
     )
 }
