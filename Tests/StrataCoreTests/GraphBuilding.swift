@@ -11,7 +11,7 @@ func graph(_ edges: String...) -> ModuleGraph {
     return graph
 }
 
-/// The layered example used in the learning notes:
+/// A small layered example:
 ///
 ///     App → SearchFeature → SearchInterface → Domain
 ///     App → ProfileFeature → DesignSystem

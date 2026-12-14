@@ -11,6 +11,3 @@
 **Try it first** on [RottingShop](../Examples/RottingShop), a small app with deliberately
 rotted architecture, or read the walkthrough in
 [*Architecture rots quietly*](blog/architecture-rots-quietly.md).
-
-**How it's built:** the [`learning/`](../learning) notes explain the design and algorithms
-step by step, with diagrams and exercises.

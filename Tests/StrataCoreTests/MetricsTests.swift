@@ -3,7 +3,7 @@ import Testing
 
 @Suite struct MetricsTests {
     @Test func layeredGraphMetrics() {
-        // Worked through by hand in learning/01-module-graph.md.
+        // Worked through by hand.
         let metrics = Dictionary(uniqueKeysWithValues: layeredGraph.metrics().map { ($0.module, $0) })
 
         let expected: [(String, fanIn: Int, fanOut: Int, instability: Double?, depth: Int, transitive: Int, impact: Int)] = [

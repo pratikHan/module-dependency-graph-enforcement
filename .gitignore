@@ -11,3 +11,6 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 Package.resolved
+
+# Personal learning notes (kept local)
+learning/

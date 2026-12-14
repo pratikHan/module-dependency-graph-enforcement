@@ -74,7 +74,7 @@ strata diff main...HEAD --format markdown   # what this branch changes in the gr
 
 The HTML report is a single file with no network access: layers colored, violations and cycles highlighted, search, and a click-for-details panel.
 
-![The HTML report](learning/images/graph-report.png)
+![The HTML report](docs/images/graph-report.png)
 
 ## In Swift packages and Xcode
 
@@ -218,10 +218,6 @@ Exit codes: `0` no (new) errors, `1` rules broken (`--strict` also counts warnin
 - [CI, Xcode and git hooks](docs/integrations.md): GitHub Actions, GitLab and other CI, Xcode build phases, a pre-commit hook
 - [Alternatives](docs/alternatives.md): SwiftPM, Tuist, SwiftLint, Harmonize
 - [*Architecture rots quietly*](docs/blog/architecture-rots-quietly.md): why module boundaries erode, and a walkthrough on RottingShop
-
-## How it's built
-
-The [`learning/`](learning/) folder has step-by-step notes on Strata's design and algorithms, with diagrams and worked examples.
 
 ## License
 
